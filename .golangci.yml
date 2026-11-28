@@ -1,0 +1,48 @@
+version: "2"
+
+linters:
+  default: none
+  enable:
+    - govet
+    - staticcheck
+    - errcheck
+    - errorlint
+    - nilerr
+    - nilnesserr
+    - bodyclose
+    - noctx
+    - gosec
+    - copyloopvar
+    - durationcheck
+    - unused
+    - ineffassign
+    - unparam
+    - dupl
+    - goconst
+    - gocognit
+    - nestif
+    - cyclop
+    - gocritic
+    - forcetypeassert
+    - dupword
+    - misspell
+    - usetesting
+    - thelper
+  settings:
+    cyclop:
+      max-complexity: 15
+    gocognit:
+      min-complexity: 20
+    nestif:
+      min-complexity: 5
+    errcheck:
+      check-type-assertions: true
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters: [dupl, gosec, goconst]
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
