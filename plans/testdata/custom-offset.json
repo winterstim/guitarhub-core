@@ -1,0 +1,151 @@
+{
+  "name": "Custom Asymmetric Offset",
+  "handedness": "right",
+  "strings": 6,
+  "body": {
+    "shape": "custom",
+    "wood": "mahogany",
+    "thicknessMM": 44.5,
+    "edgeRadiusMM": 4.5,
+    "outlineMode": "spline",
+    "outline": [
+      {"x": -498, "y": 0},
+      {"x": -508, "y": -55},
+      {"x": -502, "y": -108},
+      {"x": -476, "y": -148},
+      {"x": -436, "y": -172},
+      {"x": -386, "y": -174},
+      {"x": -332, "y": -160},
+      {"x": -270, "y": -134},
+      {"x": -212, "y": -120},
+      {"x": -162, "y": -132},
+      {"x": -105, "y": -140},
+      {"x": -56, "y": -132},
+      {"x": -35, "y": -112},
+      {"x": -42, "y": -90},
+      {"x": -84, "y": -74},
+      {"x": -106, "y": -50},
+      {"x": -100, "y": -34},
+      {"x": -85, "y": -29},
+      {"x": -83, "y": 0},
+      {"x": -85, "y": 29},
+      {"x": -115, "y": 35},
+      {"x": -132, "y": 54},
+      {"x": -112, "y": 82},
+      {"x": -80, "y": 100},
+      {"x": -75, "y": 116},
+      {"x": -94, "y": 128},
+      {"x": -140, "y": 124},
+      {"x": -205, "y": 106},
+      {"x": -275, "y": 108},
+      {"x": -338, "y": 144},
+      {"x": -390, "y": 168},
+      {"x": -436, "y": 168},
+      {"x": -468, "y": 142},
+      {"x": -486, "y": 95},
+      {"x": -494, "y": 46}
+    ]
+  },
+  "neck": {
+    "wood": "mahogany",
+    "fretboardWood": "rosewood",
+    "scale": {
+      "lengthMM": 628.65
+    },
+    "fretCount": 22,
+    "nutWidthMM": 43.0,
+    "endWidthMM": 56.5,
+    "fretboardRadiusMM": 304.8,
+    "boardOverhangMM": 8.0,
+    "fretSlotDepthMM": 2.0,
+    "pocket": {
+      "center": {"x": -134, "y": 0},
+      "lengthMM": 64.0,
+      "widthMM": 38.0,
+      "cornerRadiusMM": 6.0,
+      "depthMM": 16.5,
+      "angleDeg": 3.0,
+      "mountingHoles": [
+        {"x": -154, "y": -10},
+        {"x": -154, "y": 10},
+        {"x": -114, "y": -10},
+        {"x": -114, "y": 10}
+      ]
+    }
+  },
+  "bridge": {
+    "type": "tune-o-matic",
+    "center": {"x": -330, "y": 0},
+    "lengthMM": 51.0,
+    "widthMM": 86.0,
+    "cornerRadiusMM": 3.0,
+    "routeDepthMM": 0,
+    "stringSpacingMM": 52.0,
+    "holes": [
+      {
+        "name": "tom-post-bass",
+        "center": {"x": -330, "y": -37},
+        "diameterMM": 11.0,
+        "depthMM": 25.0
+      },
+      {
+        "name": "tom-post-treble",
+        "center": {"x": -330, "y": 37},
+        "diameterMM": 11.0,
+        "depthMM": 25.0
+      }
+    ]
+  },
+  "pickups": [
+    {
+      "slot": "bridge",
+      "type": "humbucker",
+      "center": {"x": -282, "y": 0},
+      "lengthMM": 41.0,
+      "widthMM": 81.0,
+      "cornerRadiusMM": 4.0,
+      "depthMM": 22.0
+    },
+    {
+      "slot": "neck",
+      "type": "humbucker",
+      "center": {"x": -194, "y": 0},
+      "lengthMM": 41.0,
+      "widthMM": 81.0,
+      "cornerRadiusMM": 4.0,
+      "depthMM": 22.0
+    }
+  ],
+  "controlCavity": {
+    "depthMM": 34.0,
+    "access": "rear",
+    "side": "rear"
+  },
+  "knobs": [
+    {
+      "name": "volume",
+      "center": {"x": -365, "y": 84},
+      "holeDiameterMM": 9.5,
+      "knobDiameterMM": 24.0
+    },
+    {
+      "name": "tone",
+      "center": {"x": -402, "y": 112},
+      "holeDiameterMM": 9.5,
+      "knobDiameterMM": 24.0
+    }
+  ],
+  "switch": {
+    "type": "toggle",
+    "center": {"x": -175, "y": -85},
+    "holeDiameterMM": 12.5,
+    "depthMM": 34.0
+  },
+  "jack": {
+    "type": "face",
+    "center": {"x": -438, "y": 116},
+    "diameterMM": 22.0,
+    "depthMM": 35.0
+  },
+  "notes": "Reference 24.75-inch custom asymmetric offset dual-humbucker build with Tune-O-Matic bridge."
+}

@@ -1,0 +1,146 @@
+{
+  "name": "Modern 7-String Multiscale",
+  "handedness": "right",
+  "strings": 7,
+  "body": {
+    "shape": "custom",
+    "wood": "ash",
+    "thicknessMM": 44.0,
+    "edgeRadiusMM": 3.5,
+    "outlineMode": "spline",
+    "outline": [
+      {"x": -480, "y": 0},
+      {"x": -478, "y": -55},
+      {"x": -465, "y": -108},
+      {"x": -438, "y": -145},
+      {"x": -398, "y": -164},
+      {"x": -352, "y": -165},
+      {"x": -308, "y": -152},
+      {"x": -252, "y": -124},
+      {"x": -208, "y": -120},
+      {"x": -145, "y": -136},
+      {"x": -85, "y": -140},
+      {"x": -46, "y": -128},
+      {"x": -35, "y": -110},
+      {"x": -42, "y": -92},
+      {"x": -86, "y": -78},
+      {"x": -112, "y": -56},
+      {"x": -108, "y": -40},
+      {"x": -88, "y": -34},
+      {"x": -86, "y": 0},
+      {"x": -88, "y": 34},
+      {"x": -124, "y": 40},
+      {"x": -142, "y": 58},
+      {"x": -122, "y": 84},
+      {"x": -88, "y": 100},
+      {"x": -78, "y": 114},
+      {"x": -92, "y": 128},
+      {"x": -135, "y": 134},
+      {"x": -205, "y": 118},
+      {"x": -252, "y": 120},
+      {"x": -315, "y": 148},
+      {"x": -362, "y": 165},
+      {"x": -405, "y": 164},
+      {"x": -442, "y": 145},
+      {"x": -468, "y": 106},
+      {"x": -478, "y": 54}
+    ]
+  },
+  "neck": {
+    "wood": "maple",
+    "fretboardWood": "ebony",
+    "scale": {
+      "bassMM": 685.8,
+      "trebleMM": 647.7,
+      "perpendicularFret": 8
+    },
+    "fretCount": 24,
+    "nutWidthMM": 48.0,
+    "endWidthMM": 66.0,
+    "fretboardRadiusMM": 406.4,
+    "boardOverhangMM": 8.0,
+    "fretSlotDepthMM": 2.0,
+    "pocket": {
+      "center": {"x": -138, "y": 0},
+      "lengthMM": 68.0,
+      "widthMM": 52.0,
+      "cornerRadiusMM": 6.0,
+      "depthMM": 16.0,
+      "mountingHoles": [
+        {"x": -158, "y": -16},
+        {"x": -158, "y": 16},
+        {"x": -118, "y": -16},
+        {"x": -118, "y": 16}
+      ]
+    }
+  },
+  "bridge": {
+    "type": "hardtail",
+    "center": {"x": -348, "y": 0},
+    "lengthMM": 42.0,
+    "widthMM": 88.0,
+    "cornerRadiusMM": 3.0,
+    "routeDepthMM": 0,
+    "stringSpacingMM": 63.0,
+    "stringThrough": true,
+    "angleDeg": 8.5,
+    "holes": [
+      {"name": "bridge-mount-bass", "center": {"x": -356, "y": -28}, "diameterMM": 3.2, "depthMM": 20.0},
+      {"name": "bridge-mount-treble", "center": {"x": -352, "y": 28}, "diameterMM": 3.2, "depthMM": 20.0}
+    ]
+  },
+  "pickups": [
+    {
+      "slot": "bridge",
+      "type": "humbucker-7",
+      "center": {"x": -296, "y": 0},
+      "lengthMM": 42.0,
+      "widthMM": 92.0,
+      "cornerRadiusMM": 4.0,
+      "depthMM": 22.0,
+      "angleDeg": 6.0
+    },
+    {
+      "slot": "neck",
+      "type": "humbucker-7",
+      "center": {"x": -224, "y": 0},
+      "lengthMM": 42.0,
+      "widthMM": 92.0,
+      "cornerRadiusMM": 4.0,
+      "depthMM": 22.0,
+      "angleDeg": 3.5
+    }
+  ],
+  "controlCavity": {
+    "depthMM": 34.0,
+    "access": "rear",
+    "side": "rear"
+  },
+  "knobs": [
+    {
+      "name": "volume",
+      "center": {"x": -325, "y": 78},
+      "holeDiameterMM": 9.5,
+      "knobDiameterMM": 19.0
+    },
+    {
+      "name": "tone",
+      "center": {"x": -375, "y": 98},
+      "holeDiameterMM": 9.5,
+      "knobDiameterMM": 19.0
+    }
+  ],
+  "switch": {
+    "type": "toggle",
+    "center": {"x": -408, "y": 108},
+    "holeDiameterMM": 12.5,
+    "depthMM": 34.0
+  },
+  "jack": {
+    "type": "edge",
+    "center": {"x": -445, "y": 136},
+    "diameterMM": 22.0,
+    "depthMM": 35.0
+  },
+  "notes": "Reference 25.5-27.0 inch multiscale 7-string modern double-cut with string-through fixed bridge."
+}

@@ -1,0 +1,174 @@
+{
+  "name": "Classic S-Style HSS",
+  "style": "s",
+  "handedness": "right",
+  "strings": 6,
+  "body": {
+    "shape": "st",
+    "wood": "alder",
+    "thicknessMM": 45.0,
+    "edgeRadiusMM": 6.0,
+    "outlineMode": "spline",
+    "outline": [
+      {"x": -486, "y": -47},
+      {"x": -481, "y": -84},
+      {"x": -461, "y": -127},
+      {"x": -438, "y": -149},
+      {"x": -406, "y": -162},
+      {"x": -368, "y": -162},
+      {"x": -333, "y": -154},
+      {"x": -233, "y": -114},
+      {"x": -198, "y": -114},
+      {"x": -103, "y": -142},
+      {"x": -61, "y": -139},
+      {"x": -38, "y": -129},
+      {"x": -28, "y": -117},
+      {"x": -31, "y": -102},
+      {"x": -76, "y": -94},
+      {"x": -86, "y": -89},
+      {"x": -106, "y": -64},
+      {"x": -106, "y": -42},
+      {"x": -88, "y": -27},
+      {"x": -88, "y": 23},
+      {"x": -141, "y": 26},
+      {"x": -151, "y": 38},
+      {"x": -153, "y": 63},
+      {"x": -148, "y": 78},
+      {"x": -133, "y": 93},
+      {"x": -101, "y": 101},
+      {"x": -91, "y": 111},
+      {"x": -91, "y": 118},
+      {"x": -101, "y": 131},
+      {"x": -123, "y": 138},
+      {"x": -161, "y": 136},
+      {"x": -211, "y": 116},
+      {"x": -243, "y": 113},
+      {"x": -328, "y": 151},
+      {"x": -368, "y": 161},
+      {"x": -408, "y": 161},
+      {"x": -436, "y": 151},
+      {"x": -458, "y": 133},
+      {"x": -478, "y": 98},
+      {"x": -486, "y": 63}
+    ]
+  },
+  "neck": {
+    "wood": "maple",
+    "fretboardWood": "rosewood",
+    "scale": {
+      "lengthMM": 647.7
+    },
+    "fretCount": 22,
+    "nutWidthMM": 42.8,
+    "endWidthMM": 56.5,
+    "fretboardRadiusMM": 241.0,
+    "boardOverhangMM": 8.0,
+    "fretSlotDepthMM": 2.0,
+    "pocket": {
+      "center": {"x": -130, "y": -2},
+      "lengthMM": 66.0,
+      "widthMM": 36.0,
+      "cornerRadiusMM": 6.0,
+      "depthMM": 16.0,
+      "mountingHoles": [
+        {"x": -150, "y": -11},
+        {"x": -150, "y": 7},
+        {"x": -110, "y": -11},
+        {"x": -110, "y": 7}
+      ]
+    }
+  },
+  "bridge": {
+    "type": "vintage_trem",
+    "center": {"x": -342.7, "y": 0},
+    "routeCenter": {"x": -348.7, "y": 0},
+    "lengthMM": 42.0,
+    "widthMM": 86.0,
+    "cornerRadiusMM": 3.0,
+    "routeDepthMM": 0,
+    "stringSpacingMM": 52.5,
+    "holes": [
+      {
+        "name": "trem-post-bass",
+        "center": {"x": -330.7, "y": -28},
+        "diameterMM": 10.0,
+        "depthMM": 28.0
+      },
+      {
+        "name": "trem-post-treble",
+        "center": {"x": -330.7, "y": 28},
+        "diameterMM": 10.0,
+        "depthMM": 28.0
+      }
+    ]
+  },
+  "pickups": [
+    {
+      "slot": "bridge",
+      "type": "humbucker",
+      "center": {"x": -297.5, "y": -1},
+      "lengthMM": 41.0,
+      "widthMM": 81.0,
+      "cornerRadiusMM": 4.0,
+      "depthMM": 22.0
+    },
+    {
+      "slot": "middle",
+      "type": "single",
+      "center": {"x": -245, "y": -1},
+      "lengthMM": 18.0,
+      "widthMM": 70.0,
+      "cornerRadiusMM": 4.0,
+      "depthMM": 20.0
+    },
+    {
+      "slot": "neck",
+      "type": "single",
+      "center": {"x": -190, "y": -1},
+      "lengthMM": 18.0,
+      "widthMM": 70.0,
+      "cornerRadiusMM": 4.0,
+      "depthMM": 20.0
+    }
+  ],
+  "controlCavity": {
+    "depthMM": 35.0,
+    "access": "front",
+    "side": "top"
+  },
+  "knobs": [
+    {
+      "name": "volume",
+      "center": {"x": -311.6, "y": 58.0},
+      "holeDiameterMM": 9.5,
+      "knobDiameterMM": 25.0
+    },
+    {
+      "name": "tone1",
+      "center": {"x": -332.3, "y": 92.6},
+      "holeDiameterMM": 9.5,
+      "knobDiameterMM": 25.0
+    },
+    {
+      "name": "tone2",
+      "center": {"x": -361.1, "y": 125.9},
+      "holeDiameterMM": 9.5,
+      "knobDiameterMM": 25.0
+    }
+  ],
+  "switch": {
+    "type": "blade",
+    "center": {"x": -288.4, "y": 95.6},
+    "slotLengthMM": 41.0,
+    "slotWidthMM": 2.5,
+    "angleDeg": -22.0,
+    "depthMM": 35.0
+  },
+  "jack": {
+    "type": "face",
+    "center": {"x": -405.0, "y": 118.0},
+    "diameterMM": 22.0,
+    "depthMM": 35.0
+  },
+  "notes": "Reference 25.5-inch classic S-style HSS guitar with synchronized tremolo."
+}
