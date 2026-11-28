@@ -20,6 +20,20 @@ func TestFromDocumentJSON_SampleDocument(t *testing.T) {
 		t.Fatalf("FromDocumentJSON failed: %v", err)
 	}
 
+	checkSampleDocument(t, spec)
+
+	// Converted spec must generate a full valid production plan.
+	plan, err := plans.Generate(spec, plans.Options{})
+	if err != nil {
+		t.Fatalf("plans.Generate on converted document failed: %v", err)
+	}
+	if len(plan.Layers) != 16 {
+		t.Errorf("got %d layers, want 16", len(plan.Layers))
+	}
+}
+
+func checkSampleDocument(t *testing.T, spec plans.Spec) {
+	t.Helper()
 	if spec.Body.Shape != "st" {
 		t.Errorf("Body.Shape = %q, want st", spec.Body.Shape)
 	}
@@ -46,15 +60,6 @@ func TestFromDocumentJSON_SampleDocument(t *testing.T) {
 	}
 	if spec.Notes != "Rolled fretboard edges, shielded cavities" {
 		t.Errorf("Notes = %q", spec.Notes)
-	}
-
-	// Converted spec must generate a full valid production plan.
-	plan, err := plans.Generate(spec, plans.Options{})
-	if err != nil {
-		t.Fatalf("plans.Generate on converted document failed: %v", err)
-	}
-	if len(plan.Layers) != 16 {
-		t.Errorf("got %d layers, want 16", len(plan.Layers))
 	}
 }
 

@@ -18,7 +18,9 @@ func TestStylePresetsAndOverrides(t *testing.T) {
 			t.Errorf("PresetForStyle(%q) has missing core defaults: %+v", st, p)
 		}
 	}
+}
 
+func TestPresetCase1(t *testing.T) {
 	// SG preset defaults to 35 mm thin slab, TOM bridge, rear control cavity, 2.5 deg neck angle.
 	sg := plans.ApplyStylePreset(plans.Spec{
 		Name:  "SG Preset Check",
@@ -32,7 +34,9 @@ func TestStylePresetsAndOverrides(t *testing.T) {
 		t.Errorf("unexpected SG preset fields: bridge=%s access=%s angle=%v",
 			sg.Bridge.Type, sg.ControlCavity.Access, sg.Neck.Pocket.AngleDeg)
 	}
+}
 
+func TestPresetCase2(t *testing.T) {
 	// Superstrat 7-string widens neck pocket to 67 mm and sets recessed Floyd Rose.
 	ss7 := plans.ApplyStylePreset(plans.Spec{
 		Name:    "Superstrat 7",
@@ -45,7 +49,9 @@ func TestStylePresetsAndOverrides(t *testing.T) {
 	if ss7.Bridge.Type != "floyd_rose_recessed" || ss7.Bridge.TremBlockLengthMM != 37.0 {
 		t.Errorf("unexpected superstrat bridge: %+v", ss7.Bridge)
 	}
+}
 
+func TestPresetCase3(t *testing.T) {
 	// Explicit spec fields override preset defaults.
 	custom := plans.ApplyStylePreset(plans.Spec{
 		Name:  "Custom S Override",

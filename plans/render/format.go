@@ -109,55 +109,45 @@ func DXFLayerNameWithStyle(layerName, face string, depthMM float64, through bool
 	}
 }
 
+type vcarveSpec struct {
+	op      string
+	noun    string
+	refOnly bool
+}
+
+var vcarveLayers = map[string]vcarveSpec{
+	plans.LayerOutline:          {op: "Profile", noun: "Outline"},
+	plans.LayerNeckPocket:       {op: layerPocket, noun: "Neck"},
+	plans.LayerPickupRoutes:     {op: layerPocket, noun: "Pickups"},
+	plans.LayerControlCavity:    {op: layerPocket, noun: "Control"},
+	plans.LayerControlPlate:     {op: "Rabbet", noun: "ControlPlate"},
+	plans.LayerSwitchCavity:     {op: layerPocket, noun: "Switch"},
+	plans.LayerBridge:           {op: layerPocket, noun: "Bridge"},
+	plans.LayerTremBlockRoute:   {op: "Profile", noun: "TremBlock"},
+	plans.LayerTremSpringCavity: {op: layerPocket, noun: "TremSpring"},
+	plans.LayerBackPlate:        {op: "Rabbet", noun: "BackPlate"},
+	plans.LayerStringFerrules:   {op: "Drill", noun: "Ferrules"},
+	plans.LayerHoles:            {op: "Drill", noun: "Holes"},
+	plans.LayerFretSlots:        {op: "Slot", noun: "Frets"},
+	plans.LayerDatum:            {op: layerReference, noun: "Datum", refOnly: true},
+	plans.LayerCenterline:       {op: layerReference, noun: "Centerline", refOnly: true},
+	plans.LayerText:             {op: layerReference, noun: "Text", refOnly: true},
+}
+
 func vcarveDXFLayerName(layerName, face string, depthMM float64, through bool) string {
-	type vcarveSpec struct {
-		op      string
-		noun    string
-		refOnly bool
-	}
 	base := strings.ToUpper(strings.TrimSpace(layerName))
-	spec := vcarveSpec{op: "Pocket", noun: titleToken(base)}
-	switch base {
-	case plans.LayerOutline:
-		spec = vcarveSpec{op: "Profile", noun: "Outline"}
-	case plans.LayerNeckPocket:
-		spec = vcarveSpec{op: "Pocket", noun: "Neck"}
-	case plans.LayerPickupRoutes:
-		spec = vcarveSpec{op: "Pocket", noun: "Pickups"}
-	case plans.LayerControlCavity:
-		spec = vcarveSpec{op: "Pocket", noun: "Control"}
-	case plans.LayerControlPlate:
-		spec = vcarveSpec{op: "Rabbet", noun: "ControlPlate"}
-	case plans.LayerSwitchCavity:
-		spec = vcarveSpec{op: "Pocket", noun: "Switch"}
-	case plans.LayerBridge:
-		spec = vcarveSpec{op: "Pocket", noun: "Bridge"}
-	case plans.LayerTremBlockRoute:
-		spec = vcarveSpec{op: "Profile", noun: "TremBlock"}
-	case plans.LayerTremSpringCavity:
-		spec = vcarveSpec{op: "Pocket", noun: "TremSpring"}
-	case plans.LayerBackPlate:
-		spec = vcarveSpec{op: "Rabbet", noun: "BackPlate"}
-	case plans.LayerStringFerrules:
-		spec = vcarveSpec{op: "Drill", noun: "Ferrules"}
-	case plans.LayerHoles:
-		spec = vcarveSpec{op: "Drill", noun: "Holes"}
-	case plans.LayerFretSlots:
-		spec = vcarveSpec{op: "Slot", noun: "Frets"}
-	case plans.LayerDatum:
-		spec = vcarveSpec{op: "Ref", noun: "Datum", refOnly: true}
-	case plans.LayerCenterline:
-		spec = vcarveSpec{op: "Ref", noun: "Centerline", refOnly: true}
-	case plans.LayerText:
-		spec = vcarveSpec{op: "Ref", noun: "Text", refOnly: true}
+	spec := vcarveSpec{op: layerPocket, noun: titleToken(base)}
+	if known, ok := vcarveLayers[base]; ok {
+		spec = known
 	}
 
 	var name string
-	if spec.refOnly || (!through && depthMM <= 0) {
+	switch {
+	case spec.refOnly || (!through && depthMM <= 0):
 		name = "Ref_" + spec.noun
-	} else if through {
+	case through:
 		name = spec.op + "_" + spec.noun + "_Through"
-	} else {
+	default:
 		depthStr := strings.ReplaceAll(FmtMM(depthMM), ".", "_")
 		name = fmt.Sprintf("%s_%s_%smm", spec.op, spec.noun, depthStr)
 	}
@@ -181,58 +171,22 @@ func fusionDXFLayerName(layerName, face string, depthMM float64, through bool) s
 		return fmt.Sprintf("%s_%smm", prefix, depthStr)
 	}
 
+	prefixes := map[string]string{
+		plans.LayerNeckPocket: "Neck_Pocket", plans.LayerPickupRoutes: "Pickup_Cavities", plans.LayerControlCavity: "Control_Cavity", plans.LayerControlPlate: "Control_Plate", plans.LayerSwitchCavity: "Switch_Cavity", plans.LayerTremBlockRoute: "Trem_Block", plans.LayerTremSpringCavity: "Trem_Spring", plans.LayerBackPlate: "Back_Plate", plans.LayerStringFerrules: "Ferrules", plans.LayerFretSlots: "Fret_Slots",
+	}
+	fixed := map[string]string{plans.LayerDatum: "Datum", plans.LayerCenterline: "Centerline", plans.LayerText: "Annotations"}
 	var name string
-	switch base {
-	case plans.LayerOutline:
-		if through {
-			name = "Body_Outline"
-		} else if depthMM <= 0 {
-			name = "Body_Outline_Ref"
-		} else {
-			name = fmt.Sprintf("Body_Outline_%smm", depthStr)
-		}
-	case plans.LayerNeckPocket:
-		name = withDepth("Neck_Pocket")
-	case plans.LayerPickupRoutes:
-		name = withDepth("Pickup_Cavities")
-	case plans.LayerControlCavity:
-		name = withDepth("Control_Cavity")
-	case plans.LayerControlPlate:
-		name = withDepth("Control_Plate")
-	case plans.LayerSwitchCavity:
-		name = withDepth("Switch_Cavity")
-	case plans.LayerBridge:
-		if through {
-			name = "Bridge_Through"
-		} else if depthMM <= 0 {
-			name = "Bridge_Ref"
-		} else {
-			name = fmt.Sprintf("Bridge_Pocket_%smm", depthStr)
-		}
-	case plans.LayerTremBlockRoute:
-		name = withDepth("Trem_Block")
-	case plans.LayerTremSpringCavity:
-		name = withDepth("Trem_Spring")
-	case plans.LayerBackPlate:
-		name = withDepth("Back_Plate")
-	case plans.LayerStringFerrules:
-		name = withDepth("Ferrules")
-	case plans.LayerHoles:
-		if through {
-			name = "Drill_Holes_Through"
-		} else if depthMM <= 0 {
-			name = "Holes_Ref"
-		} else {
-			name = fmt.Sprintf("Drill_Holes_%smm", depthStr)
-		}
-	case plans.LayerFretSlots:
-		name = withDepth("Fret_Slots")
-	case plans.LayerDatum:
-		name = "Datum"
-	case plans.LayerCenterline:
-		name = "Centerline"
-	case plans.LayerText:
-		name = "Annotations"
+	switch {
+	case base == plans.LayerOutline:
+		name = fusionSpecialDepth(through, depthMM, "Body_Outline", "Body_Outline_Ref", "Body_Outline_"+depthStr+"mm")
+	case base == plans.LayerBridge:
+		name = fusionSpecialDepth(through, depthMM, "Bridge_Through", "Bridge_Ref", "Bridge_Pocket_"+depthStr+"mm")
+	case base == plans.LayerHoles:
+		name = fusionSpecialDepth(through, depthMM, "Drill_Holes_Through", "Holes_Ref", "Drill_Holes_"+depthStr+"mm")
+	case fixed[base] != "":
+		name = fixed[base]
+	case prefixes[base] != "":
+		name = withDepth(prefixes[base])
 	default:
 		name = withDepth(titleToken(base))
 	}
@@ -241,6 +195,16 @@ func fusionDXFLayerName(layerName, face string, depthMM float64, through bool) s
 		return "Back_" + name
 	}
 	return name
+}
+
+func fusionSpecialDepth(through bool, depth float64, throughName, refName, depthName string) string {
+	if through {
+		return throughName
+	}
+	if depth <= 0 {
+		return refName
+	}
+	return depthName
 }
 
 func titleToken(s string) string {

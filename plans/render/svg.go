@@ -228,56 +228,61 @@ func buildSVGBackLayers(p plans.Plan) ([]plans.Layer, plans.Bounds) {
 		if layer.Name == plans.LayerText {
 			continue
 		}
-		backLayer := plans.Layer{
-			Name:    layer.Name,
-			Face:    plans.FaceBack,
-			DepthMM: layer.DepthMM,
-		}
-		isOutline := layer.Name == plans.LayerOutline
-		isCenterline := layer.Name == plans.LayerCenterline
-
-		for _, r := range layer.Routes {
-			if !isOutline && !isBackVisible(r.Face, layer.Face, r.Through) {
-				continue
-			}
-			mirrored := r
-			mirrored.Points = make([]plans.Point, len(r.Points))
-			for i, pt := range r.Points {
-				mpt := mirrorPt(pt)
-				mirrored.Points[i] = mpt
-				b.Expand(mpt)
-			}
-			backLayer.Routes = append(backLayer.Routes, mirrored)
-		}
-		for _, h := range layer.Holes {
-			if !isBackVisible(h.Face, layer.Face, h.Through) {
-				continue
-			}
-			mirrored := h
-			mirrored.Center = mirrorPt(h.Center)
-			rad := h.DiameterMM / 2.0
-			b.Expand(plans.Point{X: mirrored.Center.X - rad, Y: mirrored.Center.Y - rad})
-			b.Expand(plans.Point{X: mirrored.Center.X + rad, Y: mirrored.Center.Y + rad})
-			backLayer.Holes = append(backLayer.Holes, mirrored)
-		}
-		for _, ln := range layer.Lines {
-			if !isCenterline && !isBackVisible(ln.Face, layer.Face, false) {
-				continue
-			}
-			mirrored := ln
-			mirrored.Start = mirrorPt(ln.Start)
-			mirrored.End = mirrorPt(ln.End)
-			b.Expand(mirrored.Start)
-			b.Expand(mirrored.End)
-			backLayer.Lines = append(backLayer.Lines, mirrored)
-		}
-
+		backLayer := mirrorSVGLayer(layer, &b, mirrorPt)
 		if len(backLayer.Routes) > 0 || len(backLayer.Holes) > 0 || len(backLayer.Lines) > 0 {
 			layers = append(layers, backLayer)
 		}
 	}
 
 	return layers, b
+}
+
+func mirrorSVGLayer(layer plans.Layer, b *plans.Bounds, mirrorPt func(plans.Point) plans.Point) plans.Layer {
+	backLayer := plans.Layer{
+		Name:    layer.Name,
+		Face:    plans.FaceBack,
+		DepthMM: layer.DepthMM,
+	}
+	isOutline := layer.Name == plans.LayerOutline
+	isCenterline := layer.Name == plans.LayerCenterline
+
+	for _, r := range layer.Routes {
+		if !isOutline && !isBackVisible(r.Face, layer.Face, r.Through) {
+			continue
+		}
+		mirrored := r
+		mirrored.Points = make([]plans.Point, len(r.Points))
+		for i, pt := range r.Points {
+			mpt := mirrorPt(pt)
+			mirrored.Points[i] = mpt
+			b.Expand(mpt)
+		}
+		backLayer.Routes = append(backLayer.Routes, mirrored)
+	}
+	for _, h := range layer.Holes {
+		if !isBackVisible(h.Face, layer.Face, h.Through) {
+			continue
+		}
+		mirrored := h
+		mirrored.Center = mirrorPt(h.Center)
+		rad := h.DiameterMM / 2.0
+		b.Expand(plans.Point{X: mirrored.Center.X - rad, Y: mirrored.Center.Y - rad})
+		b.Expand(plans.Point{X: mirrored.Center.X + rad, Y: mirrored.Center.Y + rad})
+		backLayer.Holes = append(backLayer.Holes, mirrored)
+	}
+	for _, ln := range layer.Lines {
+		if !isCenterline && !isBackVisible(ln.Face, layer.Face, false) {
+			continue
+		}
+		mirrored := ln
+		mirrored.Start = mirrorPt(ln.Start)
+		mirrored.End = mirrorPt(ln.End)
+		b.Expand(mirrored.Start)
+		b.Expand(mirrored.End)
+		backLayer.Lines = append(backLayer.Lines, mirrored)
+	}
+
+	return backLayer
 }
 
 func svgViewport(b plans.Bounds) (minX, minY, width, height float64) {

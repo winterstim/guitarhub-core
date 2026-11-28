@@ -277,8 +277,8 @@ func segmentsTouch(a, b, c, d Point) bool {
 	const eps = 1e-9
 	d1, d2 := ccw2D(a, b, c), ccw2D(a, b, d)
 	d3, d4 := ccw2D(c, d, a), ccw2D(c, d, b)
-	if ((d1 > eps && d2 < -eps) || (d1 < -eps && d2 > eps)) &&
-		((d3 > eps && d4 < -eps) || (d3 < -eps && d4 > eps)) {
+	if oppositeSides(d1, d2, eps) &&
+		oppositeSides(d3, d4, eps) {
 		return true
 	}
 	if math.Abs(d1) <= eps && onSegment2D(c, a, b) {
@@ -328,13 +328,13 @@ func SegmentCrossesRectInterior(a, b Point, minX, minY, maxX, maxY float64) bool
 			if t > t0 {
 				t0 = t
 			}
-		} else {
-			if t < t0 {
-				return false
-			}
-			if t < t1 {
-				t1 = t
-			}
+			return true
+		}
+		if t < t0 {
+			return false
+		}
+		if t < t1 {
+			t1 = t
 		}
 		return true
 	}
@@ -595,40 +595,16 @@ func PolygonClearanceToOutline(inner, outer []Point) (inside bool, clearanceMM f
 		return false, -1
 	}
 
-	minDist := math.Inf(1)
-	allIn := true
-	for _, vi := range inner {
-		if !PointInPolygon(vi, outer) {
-			allIn = false
-		}
-		for j := 0; j < len(outer); j++ {
-			d := SegmentDistance(vi, outer[j], outer[(j+1)%len(outer)])
-			if d < minDist {
-				minDist = d
-			}
+	minDist := verticesToEdgesDistance(inner, outer)
+	for _, p := range inner {
+		if !PointInPolygon(p, outer) {
+			return false, -minDist
 		}
 	}
-	if !allIn {
-		return false, -minDist
+	if polygonEdgesTouch(inner, outer) {
+		return false, 0
 	}
-
-	for i := 0; i < len(inner); i++ {
-		a, b := inner[i], inner[(i+1)%len(inner)]
-		for j := 0; j < len(outer); j++ {
-			if segmentsTouch(a, b, outer[j], outer[(j+1)%len(outer)]) {
-				return false, 0
-			}
-		}
-	}
-
-	for _, vo := range outer {
-		for i := 0; i < len(inner); i++ {
-			d := SegmentDistance(vo, inner[i], inner[(i+1)%len(inner)])
-			if d < minDist {
-				minDist = d
-			}
-		}
-	}
+	minDist = math.Min(minDist, verticesToEdgesDistance(outer, inner))
 	return true, minDist
 }
 
@@ -717,30 +693,33 @@ func PolygonDistance(a, b []Point) float64 {
 			return 0
 		}
 	}
-	for i := 0; i < len(a); i++ {
-		a0, a1 := a[i], a[(i+1)%len(a)]
-		for j := 0; j < len(b); j++ {
-			if segmentsTouch(a0, a1, b[j], b[(j+1)%len(b)]) {
-				return 0
+	if polygonEdgesTouch(a, b) {
+		return 0
+	}
+	return math.Min(verticesToEdgesDistance(a, b), verticesToEdgesDistance(b, a))
+}
+
+func verticesToEdgesDistance(vertices, polygon []Point) float64 {
+	distance := math.Inf(1)
+	for _, p := range vertices {
+		for i := range polygon {
+			if d := SegmentDistance(p, polygon[i], polygon[(i+1)%len(polygon)]); d < distance {
+				distance = d
 			}
 		}
 	}
-	minDist := math.Inf(1)
-	for _, p := range a {
-		for j := 0; j < len(b); j++ {
-			if d := SegmentDistance(p, b[j], b[(j+1)%len(b)]); d < minDist {
-				minDist = d
+	return distance
+}
+
+func polygonEdgesTouch(a, b []Point) bool {
+	for i := range a {
+		for j := range b {
+			if segmentsTouch(a[i], a[(i+1)%len(a)], b[j], b[(j+1)%len(b)]) {
+				return true
 			}
 		}
 	}
-	for _, p := range b {
-		for i := 0; i < len(a); i++ {
-			if d := SegmentDistance(p, a[i], a[(i+1)%len(a)]); d < minDist {
-				minDist = d
-			}
-		}
-	}
-	return minDist
+	return false
 }
 
 // RotatePolygon returns a copy of pts rotated counter-clockwise around pivot by angleRad.
@@ -778,4 +757,8 @@ func MirrorPolygonY(pts []Point) []Point {
 		out[i] = MirrorPointY(p)
 	}
 	return out
+}
+
+func oppositeSides(a, b, epsilon float64) bool {
+	return (a > epsilon && b < -epsilon) || (a < -epsilon && b > epsilon)
 }

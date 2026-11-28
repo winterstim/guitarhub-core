@@ -68,43 +68,30 @@ type layerStyle struct {
 	dashPat   string
 }
 
+var layerStyles = map[string]layerStyle{
+	plans.LayerOutline:          {r: 0.0, g: 0.0, b: 0.0, lineWidth: 0.85},
+	plans.LayerNeckPocket:       {r: 0.10, g: 0.35, b: 0.75, lineWidth: 0.6},
+	plans.LayerPickupRoutes:     {r: 0.75, g: 0.15, b: 0.15, lineWidth: 0.6},
+	plans.LayerControlCavity:    {r: 0.15, g: 0.55, b: 0.25, lineWidth: 0.6},
+	plans.LayerControlPlate:     {r: 0.31, g: 0.27, b: 0.90, lineWidth: 0.55, dashed: true, dashPat: "[2 2] 0 d"},
+	plans.LayerSwitchCavity:     {r: 0.75, g: 0.10, b: 0.45, lineWidth: 0.6, dashed: true, dashPat: "[4 2] 0 d"},
+	plans.LayerBridge:           {r: 0.55, g: 0.20, b: 0.65, lineWidth: 0.6},
+	plans.LayerTremBlockRoute:   {r: 0.02, g: 0.47, b: 0.34, lineWidth: 0.65},
+	plans.LayerTremSpringCavity: {r: 0.06, g: 0.46, b: 0.43, lineWidth: 0.6, dashed: true, dashPat: "[4 2] 0 d"},
+	plans.LayerBackPlate:        {r: 0.20, g: 0.25, b: 0.33, lineWidth: 0.55, dashed: true, dashPat: "[2 2] 0 d"},
+	plans.LayerStringFerrules:   {r: 0.71, g: 0.33, b: 0.04, lineWidth: 0.55},
+	plans.LayerHoles:            {r: 0.80, g: 0.40, b: 0.05, lineWidth: 0.55},
+	plans.LayerFretSlots:        {r: 0.05, g: 0.45, b: 0.55, lineWidth: 0.5},
+	plans.LayerDatum:            {r: 0.01, g: 0.52, b: 0.78, lineWidth: 0.55},
+	plans.LayerCenterline:       {r: 0.45, g: 0.45, b: 0.45, lineWidth: 0.45, dashed: true, dashPat: "[6 3 1.5 3] 0 d"},
+	plans.LayerText:             {r: 0.15, g: 0.15, b: 0.15, lineWidth: 0.5},
+}
+
 func styleForLayer(name string) layerStyle {
-	switch name {
-	case plans.LayerOutline:
-		return layerStyle{r: 0.0, g: 0.0, b: 0.0, lineWidth: 0.85}
-	case plans.LayerNeckPocket:
-		return layerStyle{r: 0.10, g: 0.35, b: 0.75, lineWidth: 0.6}
-	case plans.LayerPickupRoutes:
-		return layerStyle{r: 0.75, g: 0.15, b: 0.15, lineWidth: 0.6}
-	case plans.LayerControlCavity:
-		return layerStyle{r: 0.15, g: 0.55, b: 0.25, lineWidth: 0.6}
-	case plans.LayerControlPlate:
-		return layerStyle{r: 0.31, g: 0.27, b: 0.90, lineWidth: 0.55, dashed: true, dashPat: "[2 2] 0 d"}
-	case plans.LayerSwitchCavity:
-		return layerStyle{r: 0.75, g: 0.10, b: 0.45, lineWidth: 0.6, dashed: true, dashPat: "[4 2] 0 d"}
-	case plans.LayerBridge:
-		return layerStyle{r: 0.55, g: 0.20, b: 0.65, lineWidth: 0.6}
-	case plans.LayerTremBlockRoute:
-		return layerStyle{r: 0.02, g: 0.47, b: 0.34, lineWidth: 0.65}
-	case plans.LayerTremSpringCavity:
-		return layerStyle{r: 0.06, g: 0.46, b: 0.43, lineWidth: 0.6, dashed: true, dashPat: "[4 2] 0 d"}
-	case plans.LayerBackPlate:
-		return layerStyle{r: 0.20, g: 0.25, b: 0.33, lineWidth: 0.55, dashed: true, dashPat: "[2 2] 0 d"}
-	case plans.LayerStringFerrules:
-		return layerStyle{r: 0.71, g: 0.33, b: 0.04, lineWidth: 0.55}
-	case plans.LayerHoles:
-		return layerStyle{r: 0.80, g: 0.40, b: 0.05, lineWidth: 0.55}
-	case plans.LayerFretSlots:
-		return layerStyle{r: 0.05, g: 0.45, b: 0.55, lineWidth: 0.5}
-	case plans.LayerDatum:
-		return layerStyle{r: 0.01, g: 0.52, b: 0.78, lineWidth: 0.55}
-	case plans.LayerCenterline:
-		return layerStyle{r: 0.45, g: 0.45, b: 0.45, lineWidth: 0.45, dashed: true, dashPat: "[6 3 1.5 3] 0 d"}
-	case plans.LayerText:
-		return layerStyle{r: 0.15, g: 0.15, b: 0.15, lineWidth: 0.5}
-	default:
-		return layerStyle{r: 0.25, g: 0.25, b: 0.25, lineWidth: 0.5}
+	if style, ok := layerStyles[name]; ok {
+		return style
 	}
+	return layerStyle{r: 0.25, g: 0.25, b: 0.25, lineWidth: 0.5}
 }
 
 type tileTransform struct {
@@ -301,56 +288,61 @@ func buildPDFBackLayers(p plans.Plan) ([]plans.Layer, plans.Bounds) {
 		if layer.Name == plans.LayerText {
 			continue
 		}
-		backLayer := plans.Layer{
-			Name:    layer.Name,
-			Face:    plans.FaceBack,
-			DepthMM: layer.DepthMM,
-		}
-		isOutline := layer.Name == plans.LayerOutline
-		isCenterline := layer.Name == plans.LayerCenterline
-
-		for _, r := range layer.Routes {
-			if !isOutline && !isBackVisible(r.Face, layer.Face, r.Through) {
-				continue
-			}
-			mirrored := r
-			mirrored.Points = plans.MirrorPolygonY(r.Points)
-			for _, pt := range mirrored.Points {
-				b.Expand(pt)
-			}
-			backLayer.Routes = append(backLayer.Routes, mirrored)
-		}
-		for _, h := range layer.Holes {
-			if !isBackVisible(h.Face, layer.Face, h.Through) {
-				continue
-			}
-			mirrored := h
-			mirrored.Center = plans.MirrorPointY(h.Center)
-			rad := h.DiameterMM / 2.0
-			b.Expand(plans.Point{X: mirrored.Center.X - rad, Y: mirrored.Center.Y - rad})
-			b.Expand(plans.Point{X: mirrored.Center.X + rad, Y: mirrored.Center.Y + rad})
-			backLayer.Holes = append(backLayer.Holes, mirrored)
-		}
-		for _, ln := range layer.Lines {
-			if !isCenterline && !isBackVisible(ln.Face, layer.Face, false) {
-				continue
-			}
-			mirrored := ln
-			mirrored.Start = plans.MirrorPointY(ln.Start)
-			mirrored.End = plans.MirrorPointY(ln.End)
-			if !isCenterline {
-				b.Expand(mirrored.Start)
-				b.Expand(mirrored.End)
-			}
-			backLayer.Lines = append(backLayer.Lines, mirrored)
-		}
-
+		backLayer := mirrorPDFLayer(layer, &b)
 		if len(backLayer.Routes) > 0 || len(backLayer.Holes) > 0 || len(backLayer.Lines) > 0 {
 			out = append(out, backLayer)
 		}
 	}
 
 	return out, b
+}
+
+func mirrorPDFLayer(layer plans.Layer, b *plans.Bounds) plans.Layer {
+	backLayer := plans.Layer{
+		Name:    layer.Name,
+		Face:    plans.FaceBack,
+		DepthMM: layer.DepthMM,
+	}
+	isOutline := layer.Name == plans.LayerOutline
+	isCenterline := layer.Name == plans.LayerCenterline
+
+	for _, r := range layer.Routes {
+		if !isOutline && !isBackVisible(r.Face, layer.Face, r.Through) {
+			continue
+		}
+		mirrored := r
+		mirrored.Points = plans.MirrorPolygonY(r.Points)
+		for _, pt := range mirrored.Points {
+			b.Expand(pt)
+		}
+		backLayer.Routes = append(backLayer.Routes, mirrored)
+	}
+	for _, h := range layer.Holes {
+		if !isBackVisible(h.Face, layer.Face, h.Through) {
+			continue
+		}
+		mirrored := h
+		mirrored.Center = plans.MirrorPointY(h.Center)
+		rad := h.DiameterMM / 2.0
+		b.Expand(plans.Point{X: mirrored.Center.X - rad, Y: mirrored.Center.Y - rad})
+		b.Expand(plans.Point{X: mirrored.Center.X + rad, Y: mirrored.Center.Y + rad})
+		backLayer.Holes = append(backLayer.Holes, mirrored)
+	}
+	for _, ln := range layer.Lines {
+		if !isCenterline && !isBackVisible(ln.Face, layer.Face, false) {
+			continue
+		}
+		mirrored := ln
+		mirrored.Start = plans.MirrorPointY(ln.Start)
+		mirrored.End = plans.MirrorPointY(ln.End)
+		if !isCenterline {
+			b.Expand(mirrored.Start)
+			b.Expand(mirrored.End)
+		}
+		backLayer.Lines = append(backLayer.Lines, mirrored)
+	}
+
+	return backLayer
 }
 
 func buildPDFNeckFretboardLayers(p plans.Plan) ([]plans.Layer, plans.Bounds) {
@@ -378,6 +370,14 @@ func buildPDFNeckFretboardLayers(p plans.Plan) ([]plans.Layer, plans.Bounds) {
 		fretBounds = p.Bounds
 	}
 
+	if clipped := clipFretCenterline(p, fretBounds); clipped != nil {
+		out = append(out, *clipped)
+	}
+
+	return out, fretBounds
+}
+
+func clipFretCenterline(p plans.Plan, fretBounds plans.Bounds) *plans.Layer {
 	if clLayer, ok := p.Layer(plans.LayerCenterline); ok && fretBounds.Valid() {
 		clipped := plans.Layer{
 			Name:    clLayer.Name,
@@ -390,11 +390,11 @@ func buildPDFNeckFretboardLayers(p plans.Plan) ([]plans.Layer, plans.Bounds) {
 			}
 		}
 		if len(clipped.Lines) > 0 {
-			out = append(out, clipped)
+			return &clipped
 		}
 	}
 
-	return out, fretBounds
+	return nil
 }
 
 func buildPDFCavitiesLayers(p plans.Plan) []plans.Layer {
@@ -455,13 +455,13 @@ func clipLineToBounds(ln plans.Line, b plans.Bounds) (plans.Line, bool) {
 			if r > t0 {
 				t0 = r
 			}
-		} else {
-			if r < t0 {
-				return false
-			}
-			if r < t1 {
-				t1 = r
-			}
+			return true
+		}
+		if r < t0 {
+			return false
+		}
+		if r < t1 {
+			t1 = r
 		}
 		return true
 	}
@@ -495,7 +495,8 @@ func renderCoverStream(name string, p plans.Plan, sheetIndex []pdfSheetSetInfo, 
 		fmt.Fprintf(&sb, "BT /F1 %s Tf %s %s Td (%s) Tj ET\n",
 			FmtNum(fontPt, 1), FmtPT(xMM*mmToPt), FmtPT(yMM*mmToPt), pdfEscapeString(text))
 	}
-	drawBox := func(xMM, yMM, wMM, hMM float64) {
+	drawBox := func(yMM, hMM float64) {
+		const xMM, wMM = 20, 257
 		fmt.Fprintf(&sb, "%s %s %s %s re S\n",
 			FmtPT(xMM*mmToPt), FmtPT(yMM*mmToPt), FmtPT(wMM*mmToPt), FmtPT(hMM*mmToPt))
 	}
@@ -535,7 +536,7 @@ func renderCoverStream(name string, p plans.Plan, sheetIndex []pdfSheetSetInfo, 
 	}
 
 	sb.WriteString("q\n0.700 0.700 0.700 RG 0.500 w [] 0 d\n")
-	drawBox(20, 151, 257, 20)
+	drawBox(151, 20)
 	sb.WriteString("0.100 0.100 0.100 rg\n")
 	drawText(23, 166.5, 8.5, "SPECIFICATION SUMMARY")
 	drawText(23, 161.5, 8, fmt.Sprintf("Style: %s", styleDesc))
@@ -550,7 +551,7 @@ func renderCoverStream(name string, p plans.Plan, sheetIndex []pdfSheetSetInfo, 
 
 	// Sheet Index box.
 	sb.WriteString("q\n0.700 0.700 0.700 RG 0.500 w [] 0 d\n")
-	drawBox(20, 119, 257, 29)
+	drawBox(119, 29)
 	sb.WriteString("0.100 0.100 0.100 rg\n")
 	drawText(23, 143.5, 8.5, fmt.Sprintf("SHEET INDEX (Page 1 Cover | %d Pages Total)", totalPages))
 	for i, s := range sheetIndex {
@@ -567,7 +568,7 @@ func renderCoverStream(name string, p plans.Plan, sheetIndex []pdfSheetSetInfo, 
 
 	// Calibration Targets side-by-side: 100 mm check bar & 50 mm x 50 mm calibration square.
 	sb.WriteString("q\n0.700 0.700 0.700 RG 0.500 w [] 0 d\n")
-	drawBox(20, 58, 257, 58)
+	drawBox(58, 58)
 	sb.WriteString("0.100 0.100 0.100 rg\n")
 	drawText(23, 112, 8.5, "1:1 SCALE CALIBRATION TARGETS (VERIFY WITH STEEL RULE BEFORE CUTTING)")
 	sb.WriteString("Q\n")
@@ -581,7 +582,7 @@ func renderCoverStream(name string, p plans.Plan, sheetIndex []pdfSheetSetInfo, 
 
 	// Warnings block.
 	sb.WriteString("q\n0.700 0.700 0.700 RG 0.500 w [] 0 d\n")
-	drawBox(20, 18, 257, 38)
+	drawBox(18, 38)
 	sb.WriteString("0.100 0.100 0.100 rg\n")
 	if len(p.Warnings) == 0 {
 		drawText(23, 51.5, 8.5, "WARNINGS: None")
@@ -618,29 +619,24 @@ func formatPDFWarningLines(warnings []plans.Warning, maxChars, maxLines int) []s
 			wrapped[j] = "  " + wrapped[j]
 		}
 		if len(out)+len(wrapped) > maxLines {
-			rem := len(grouped) - i
-			if len(out) == 0 {
-				keep := maxLines - 1
-				if keep < 0 {
-					keep = 0
-				}
-				if keep > len(wrapped) {
-					keep = len(wrapped)
-				}
-				out = append(out, wrapped[:keep]...)
-				out = append(out, fmt.Sprintf("... (%d warning(s) total; see BOM for full text)", len(grouped)))
-			} else {
-				if len(out) >= maxLines {
-					out = out[:maxLines-1]
-					rem++
-				}
-				out = append(out, fmt.Sprintf("... and %d more warning(s) (see BOM)", rem))
-			}
-			break
+			return appendTruncatedWarnings(out, wrapped, len(grouped)-i, len(grouped), maxLines)
 		}
 		out = append(out, wrapped...)
 	}
 	return out
+}
+
+func appendTruncatedWarnings(out, wrapped []string, remaining, total, maxLines int) []string {
+	if len(out) == 0 {
+		keep := max(0, min(maxLines-1, len(wrapped)))
+		out = append(out, wrapped[:keep]...)
+		return append(out, fmt.Sprintf("... (%d warning(s) total; see BOM for full text)", total))
+	}
+	if len(out) >= maxLines {
+		out = out[:maxLines-1]
+		remaining++
+	}
+	return append(out, fmt.Sprintf("... and %d more warning(s) (see BOM)", remaining))
 }
 
 func wrapWords(text string, maxChars int) []string {

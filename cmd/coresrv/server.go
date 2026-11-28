@@ -19,6 +19,8 @@ import (
 // kilobytes, so 1 MiB leaves room without letting a client exhaust memory.
 const maxBody = 1 << 20
 
+const codeInternal = "internal"
+
 // apiError is the one error shape every handler returns.
 type apiError struct {
 	Code    string `json:"code"`
@@ -37,65 +39,69 @@ func newMux(log *slog.Logger) *http.ServeMux {
 			log.Warn("write catalogue", "err", err)
 		}
 	})
-	mux.HandleFunc("POST /validate", func(w http.ResponseWriter, r *http.Request) {
-		var in struct {
-			Body   string          `json:"body"`
-			Points []outline.Point `json:"points"`
-		}
-		if !decode(w, r, &in, log) {
-			return
-		}
-		if err := outline.Check(in.Points, in.Body); err != nil {
-			var oe *outline.Error
-			if errors.As(err, &oe) {
-				writeJSON(w, http.StatusUnprocessableEntity, apiError{Code: oe.Code, Message: oe.Msg, Zone: oe.Zone}, log)
-				return
-			}
-			writeJSON(w, http.StatusInternalServerError, apiError{Code: "internal", Message: "outline check failed"}, log)
-			log.Error("outline check", "err", err)
-			return
-		}
-		writeJSON(w, http.StatusOK, map[string]bool{"ok": true}, log)
-	})
-	mux.HandleFunc("POST /plans/{format}", func(w http.ResponseWriter, r *http.Request) {
-		writer, contentType, ok := planWriter(r.PathValue("format"))
-		if !ok {
-			writeJSON(w, http.StatusNotFound, apiError{Code: "unknown_format", Message: "format must be pdf, dxf, svg or bom"}, log)
-			return
-		}
-		raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBody))
-		if err != nil {
-			writeJSON(w, http.StatusRequestEntityTooLarge, apiError{Code: "too_large", Message: "request body is over 1 MiB"}, log)
-			return
-		}
-		spec, err := plans.FromDocumentJSON(raw)
-		if err != nil {
-			writeJSON(w, http.StatusBadRequest, apiError{Code: "bad_document", Message: err.Error()}, log)
-			return
-		}
-		plan, err := plans.Generate(spec, plans.Options{})
-		if err != nil {
-			var ve *plans.ValidationError
-			if errors.As(err, &ve) {
-				writeJSON(w, http.StatusUnprocessableEntity, apiError{Code: ve.Code, Message: ve.Msg, Zone: ve.Zone}, log)
-				return
-			}
-			writeJSON(w, http.StatusInternalServerError, apiError{Code: "internal", Message: "plan generation failed"}, log)
-			log.Error("generate plan", "err", err)
-			return
-		}
-		var buf bytes.Buffer
-		if err := writer(&buf, plan); err != nil {
-			writeJSON(w, http.StatusInternalServerError, apiError{Code: "internal", Message: "rendering failed"}, log)
-			log.Error("render plan", "err", err)
-			return
-		}
-		w.Header().Set("Content-Type", contentType)
-		if _, err := buf.WriteTo(w); err != nil {
-			log.Warn("write plan", "err", err)
-		}
-	})
+	mux.HandleFunc("POST /validate", func(w http.ResponseWriter, r *http.Request) { validateOutline(w, r, log) })
+	mux.HandleFunc("POST /plans/{format}", func(w http.ResponseWriter, r *http.Request) { renderPlan(w, r, log) })
 	return mux
+}
+
+func validateOutline(w http.ResponseWriter, r *http.Request, log *slog.Logger) {
+	var in struct {
+		Body   string          `json:"body"`
+		Points []outline.Point `json:"points"`
+	}
+	if !decode(w, r, &in, log) {
+		return
+	}
+	if err := outline.Check(in.Points, in.Body); err != nil {
+		var oe *outline.Error
+		if errors.As(err, &oe) {
+			writeJSON(w, http.StatusUnprocessableEntity, apiError{Code: oe.Code, Message: oe.Msg, Zone: oe.Zone}, log)
+			return
+		}
+		writeJSON(w, http.StatusInternalServerError, apiError{Code: codeInternal, Message: "outline check failed"}, log)
+		log.Error("outline check", "err", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]bool{"ok": true}, log)
+}
+
+func renderPlan(w http.ResponseWriter, r *http.Request, log *slog.Logger) {
+	writer, contentType, ok := planWriter(r.PathValue("format"))
+	if !ok {
+		writeJSON(w, http.StatusNotFound, apiError{Code: "unknown_format", Message: "format must be pdf, dxf, svg or bom"}, log)
+		return
+	}
+	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBody))
+	if err != nil {
+		writeJSON(w, http.StatusRequestEntityTooLarge, apiError{Code: "too_large", Message: "request body is over 1 MiB"}, log)
+		return
+	}
+	spec, err := plans.FromDocumentJSON(raw)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, apiError{Code: "bad_document", Message: err.Error()}, log)
+		return
+	}
+	plan, err := plans.Generate(spec, plans.Options{})
+	if err != nil {
+		var ve *plans.ValidationError
+		if errors.As(err, &ve) {
+			writeJSON(w, http.StatusUnprocessableEntity, apiError{Code: ve.Code, Message: ve.Msg, Zone: ve.Zone}, log)
+			return
+		}
+		writeJSON(w, http.StatusInternalServerError, apiError{Code: codeInternal, Message: "plan generation failed"}, log)
+		log.Error("generate plan", "err", err)
+		return
+	}
+	var buf bytes.Buffer
+	if err := writer(&buf, plan); err != nil {
+		writeJSON(w, http.StatusInternalServerError, apiError{Code: codeInternal, Message: "rendering failed"}, log)
+		log.Error("render plan", "err", err)
+		return
+	}
+	w.Header().Set("Content-Type", contentType)
+	if _, err := buf.WriteTo(w); err != nil {
+		log.Warn("write plan", "err", err)
+	}
 }
 
 func planWriter(format string) (func(io.Writer, plans.Plan) error, string, bool) {

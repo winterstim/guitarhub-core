@@ -159,7 +159,18 @@ func writeFretTable(buf *bytes.Buffer, p plans.Plan) {
 
 func writeRoutingAndHardware(buf *bytes.Buffer, p plans.Plan) {
 	buf.WriteString("## Routing & Hardware Summary\n\n")
+	writeNeckAndBridge(buf, p)
+	writePickupCavities(buf, p)
+	writeControls(buf, p)
+	writeCoverPlatesSection(buf, collectCoverPlates(p))
 
+	if notes := strings.TrimSpace(p.Spec.Notes); notes != "" {
+		buf.WriteString("### Build Notes\n\n")
+		buf.WriteString(notes + "\n\n")
+	}
+}
+
+func writeNeckAndBridge(buf *bytes.Buffer, p plans.Plan) {
 	// Neck pocket & bridge summary
 	pocket := p.Spec.Neck.Pocket
 	bridge := p.Spec.Bridge
@@ -216,7 +227,9 @@ func writeRoutingAndHardware(buf *bytes.Buffer, p plans.Plan) {
 			len(ferruleLayer.Holes), FmtMM(h.DiameterMM), FmtMM(h.DepthMM), escapeMD(face))
 	}
 	buf.WriteByte('\n')
+}
 
+func writePickupCavities(buf *bytes.Buffer, p plans.Plan) {
 	// Pickup cavities
 	buf.WriteString("### Pickup Cavities\n\n")
 	if len(p.Spec.Pickups) == 0 {
@@ -237,7 +250,9 @@ func writeRoutingAndHardware(buf *bytes.Buffer, p plans.Plan) {
 		}
 		buf.WriteByte('\n')
 	}
+}
 
+func writeControls(buf *bytes.Buffer, p plans.Plan) {
 	// Control cavity & electronics
 	cav := p.Spec.ControlCavity
 	cavSide := escapeMD(nonEmptyOr(cav.Side, "rear"))
@@ -279,6 +294,11 @@ func writeRoutingAndHardware(buf *bytes.Buffer, p plans.Plan) {
 		buf.WriteString("| Knobs | None |\n")
 	}
 
+	writeSwitchAndJack(buf, p)
+	buf.WriteByte('\n')
+}
+
+func writeSwitchAndJack(buf *bytes.Buffer, p plans.Plan) {
 	if sw := p.Spec.Switch; sw != nil {
 		if sw.SlotLengthMM > 0 && sw.SlotWidthMM > 0 {
 			fmt.Fprintf(buf, "| Switch | %s at (%s, %s) mm, slot %s x %s mm |\n",
@@ -302,14 +322,6 @@ func writeRoutingAndHardware(buf *bytes.Buffer, p plans.Plan) {
 		}
 	} else {
 		buf.WriteString("| Output Jack | None |\n")
-	}
-	buf.WriteByte('\n')
-
-	writeCoverPlatesSection(buf, collectCoverPlates(p))
-
-	if notes := strings.TrimSpace(p.Spec.Notes); notes != "" {
-		buf.WriteString("### Build Notes\n\n")
-		buf.WriteString(notes + "\n\n")
 	}
 }
 

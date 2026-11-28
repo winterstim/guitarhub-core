@@ -124,6 +124,11 @@ func TestWritePDF_StructureXRefTilingAndDeterminism(t *testing.T) {
 		}
 	}
 
+	checkPDFXRef(t, pdf, pageCount)
+}
+
+func checkPDFXRef(t *testing.T, pdf []byte, pageCount int) {
+	t.Helper()
 	// Parse startxref and validate EVERY entry in the xref table.
 	startxrefIdx := bytes.LastIndex(pdf, []byte("startxref\n"))
 	if startxrefIdx < 0 {
@@ -168,6 +173,11 @@ func TestWritePDF_StructureXRefTilingAndDeterminism(t *testing.T) {
 		t.Errorf("xref entry 0 = %q, want %q", xrefLines[2], "0000000000 65535 f ")
 	}
 
+	checkPDFEntries(t, pdf, xrefLines, objCount)
+}
+
+func checkPDFEntries(t *testing.T, pdf []byte, xrefLines []string, objCount int) {
+	t.Helper()
 	// Verify every object 1..objCount-1 points to exact "N 0 obj\n".
 	if len(xrefLines) < 2+objCount {
 		t.Fatalf("xref lines count %d < expected %d", len(xrefLines), 2+objCount)
@@ -473,7 +483,7 @@ func TestWarningDeduplication_BOMAndPDF(t *testing.T) {
 	if err := render.WritePDF(&pdfBuf, plan); err != nil {
 		t.Fatalf("WritePDF failed: %v", err)
 	}
-	pdf := string(pdfBuf.Bytes())
+	pdf := pdfBuf.String()
 	wantPDFDup := `- [direct_mount_pickup] \(3x\) ` + dupMsg
 	if !strings.Contains(pdf, wantPDFDup) {
 		t.Errorf("expected deduplicated PDF cover warning %q", wantPDFDup)

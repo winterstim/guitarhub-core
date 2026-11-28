@@ -137,8 +137,13 @@ func TestWriteSVG(t *testing.T) {
 	if len(doc.Groups) != 2 || doc.Groups[0].ID != "TOP" || doc.Groups[1].ID != "BACK" {
 		t.Fatalf("expected top-level groups [TOP BACK], got %+v", doc.Groups)
 	}
+	checkSVGTop(t, doc)
+	checkSVGBack(t, doc, plan, gap)
+}
+
+func checkSVGTop(t *testing.T, doc xmlSVG) {
+	t.Helper()
 	topGroup := doc.Groups[0]
-	backGroup := doc.Groups[1]
 
 	wantLayers := []string{
 		plans.LayerOutline,
@@ -176,6 +181,11 @@ func TestWriteSVG(t *testing.T) {
 		byID[g.ID] = g
 	}
 
+	checkSVGTopLayers(t, byID)
+}
+
+func checkSVGTopLayers(t *testing.T, byID map[string]xmlGroup) {
+	t.Helper()
 	// Back-face-only layers must be empty inside TOP.
 	if len(byID[plans.LayerTremSpringCavity].Polygons) != 0 {
 		t.Errorf("expected no polygons in TOP TREM_SPRING_CAVITY, got %d", len(byID[plans.LayerTremSpringCavity].Polygons))
@@ -198,7 +208,17 @@ func TestWriteSVG(t *testing.T) {
 	if len(byID[plans.LayerFretSlots].Lines) != 23 {
 		t.Errorf("expected 23 lines in FRET_SLOTS, got %d", len(byID[plans.LayerFretSlots].Lines))
 	}
-	datumGrp := byID[plans.LayerDatum]
+	checkSVGDatum(t, byID[plans.LayerDatum])
+	if len(byID[plans.LayerCenterline].Lines) != 1 {
+		t.Errorf("expected 1 line in CENTERLINE, got %d", len(byID[plans.LayerCenterline].Lines))
+	}
+	if len(byID[plans.LayerText].Texts) == 0 {
+		t.Error("expected text elements in TEXT layer")
+	}
+}
+
+func checkSVGDatum(t *testing.T, datumGrp xmlGroup) {
+	t.Helper()
 	if len(datumGrp.Lines) != 2 || len(datumGrp.Circles) != 1 {
 		t.Errorf("expected 2 cross lines and 1 circle in DATUM, got %+v", datumGrp)
 	} else {
@@ -212,13 +232,11 @@ func TestWriteSVG(t *testing.T) {
 			t.Errorf("unexpected DATUM cross-y line: %+v", datumGrp.Lines[1])
 		}
 	}
-	if len(byID[plans.LayerCenterline].Lines) != 1 {
-		t.Errorf("expected 1 line in CENTERLINE, got %d", len(byID[plans.LayerCenterline].Lines))
-	}
-	if len(byID[plans.LayerText].Texts) == 0 {
-		t.Error("expected text elements in TEXT layer")
-	}
+}
 
+func checkSVGBack(t *testing.T, doc xmlSVG, plan plans.Plan, gap float64) {
+	t.Helper()
+	backGroup := doc.Groups[1]
 	backByID := make(map[string]xmlGroup, len(backGroup.Groups))
 	for _, g := range backGroup.Groups {
 		backByID[g.ID] = g
@@ -241,6 +259,11 @@ func TestWriteSVG(t *testing.T) {
 	if len(backByID["BACK-HOLES"].Circles) == 0 {
 		t.Error("expected mirrored through-holes in BACK-HOLES")
 	}
+	checkSVGBackControls(t, backByID, plan, gap)
+}
+
+func checkSVGBackControls(t *testing.T, backByID map[string]xmlGroup, plan plans.Plan, gap float64) {
+	t.Helper()
 	for _, c := range backByID["BACK-HOLES"].Circles {
 		if strings.HasPrefix(c.Name, "knob-") || strings.HasPrefix(c.Name, "switch-") {
 			t.Errorf("front-routed plan must not render control hole %q in BACK-HOLES", c.Name)
@@ -322,34 +345,12 @@ func TestWriteSVG_EdgeJackMarkerAndSwitchCavity(t *testing.T) {
 		t.Fatalf("SVG xml.Unmarshal failed: %v", err)
 	}
 
-	var foundEdgeMarker, foundSwitchCavity, foundRearControlCavity, foundRearControlPlate, foundRearPotHole bool
-	for _, topLevel := range doc.Groups {
-		for _, g := range topLevel.Groups {
-			if topLevel.ID == "TOP" && g.ID == plans.LayerHoles {
-				for _, c := range g.Circles {
-					if c.Name == "jack-edge-marker" && c.EdgeMarker == "true" {
-						foundEdgeMarker = true
-					}
-				}
-			}
-			if topLevel.ID == "BACK" && g.ID == "BACK-"+plans.LayerSwitchCavity && len(g.Polygons) > 0 {
-				foundSwitchCavity = true
-			}
-			if topLevel.ID == "BACK" && g.ID == "BACK-"+plans.LayerControlCavity && len(g.Polygons) > 0 {
-				foundRearControlCavity = true
-			}
-			if topLevel.ID == "BACK" && g.ID == "BACK-"+plans.LayerControlPlate && len(g.Polygons) > 0 {
-				foundRearControlPlate = true
-			}
-			if topLevel.ID == "BACK" && g.ID == "BACK-"+plans.LayerHoles {
-				for _, c := range g.Circles {
-					if strings.HasPrefix(c.Name, "knob-") {
-						foundRearPotHole = true
-					}
-				}
-			}
-		}
-	}
+	foundEdgeMarker := hasSVGCircle(doc, "TOP", plans.LayerHoles, func(c xmlCircle) bool { return c.Name == "jack-edge-marker" && c.EdgeMarker == "true" })
+	foundSwitchCavity := hasSVGPolygon(doc, "BACK", "BACK-"+plans.LayerSwitchCavity)
+	foundRearControlCavity := hasSVGPolygon(doc, "BACK", "BACK-"+plans.LayerControlCavity)
+	foundRearControlPlate := hasSVGPolygon(doc, "BACK", "BACK-"+plans.LayerControlPlate)
+	foundRearPotHole := hasSVGCircle(doc, "BACK", "BACK-"+plans.LayerHoles, func(c xmlCircle) bool { return strings.HasPrefix(c.Name, "knob-") })
+
 	if !foundEdgeMarker {
 		t.Error(`expected circle "jack-edge-marker" with data-edge-marker="true" in TOP/HOLES`)
 	}
@@ -370,6 +371,39 @@ func TestWriteSVG_EdgeJackMarkerAndSwitchCavity(t *testing.T) {
 			t.Errorf("DXF missing %s layer for LP plan", wantDXFLayer)
 		}
 	}
+}
+
+func hasSVGCircle(doc xmlSVG, view, layer string, matches func(xmlCircle) bool) bool {
+	for _, top := range doc.Groups {
+		if top.ID != view {
+			continue
+		}
+		for _, group := range top.Groups {
+			if group.ID != layer {
+				continue
+			}
+			for _, circle := range group.Circles {
+				if matches(circle) {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
+func hasSVGPolygon(doc xmlSVG, view, layer string) bool {
+	for _, top := range doc.Groups {
+		if top.ID != view {
+			continue
+		}
+		for _, group := range top.Groups {
+			if group.ID == layer && len(group.Polygons) > 0 {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 type dxfPair struct {
@@ -421,63 +455,93 @@ func TestWriteDXF(t *testing.T) {
 		t.Fatalf("expected DXF to end with 0/EOF, got %+v", pairs[len(pairs)-1])
 	}
 
-	hasPair := func(code, value string) bool {
-		for _, p := range pairs {
-			if p.code == code && p.value == value {
-				return true
-			}
-		}
-		return false
+	checkDXFHeader(t, pairs)
+
+	checkDXFLayers(t, pairs, plan)
+
+	checkDXFPolyline(t, pairs)
+
+	// Empty DXFVersion must default to R12.
+	var defaultBuf bytes.Buffer
+	if err := render.WriteDXFVersion(&defaultBuf, plan, ""); err != nil {
+		t.Fatalf("WriteDXFVersion(\"\") failed: %v", err)
+	}
+	if !bytes.Equal(buf1.Bytes(), defaultBuf.Bytes()) {
+		t.Error("WriteDXFVersion with empty version did not match WriteDXF (R12)")
 	}
 
+	// Unsupported DXFVersion must return an error.
+	var badBuf bytes.Buffer
+	if err := render.WriteDXFVersion(&badBuf, plan, render.DXFVersion("2018")); err == nil {
+		t.Error("expected error for unsupported DXFVersion")
+	}
+}
+
+func checkDXFHeader(t *testing.T, pairs []dxfPair) {
+	t.Helper()
 	for _, sec := range []string{"HEADER", "TABLES", "ENTITIES"} {
-		if !hasPair("2", sec) {
+		if !hasDXFPair(pairs, "2", sec) {
 			t.Errorf("missing DXF section %s", sec)
 		}
 	}
 
-	findHeaderVal := func(varName, valCode string) (string, bool) {
-		for i := 0; i+1 < len(pairs); i++ {
-			if pairs[i].code == "9" && pairs[i].value == varName && pairs[i+1].code == valCode {
-				return pairs[i+1].value, true
-			}
-		}
-		return "", false
-	}
-
-	if v, ok := findHeaderVal("$ACADVER", "1"); !ok || v != "AC1009" {
+	if v, ok := findDXFHeaderValue(pairs, "$ACADVER", "1"); !ok || v != "AC1009" {
 		t.Errorf("$ACADVER = %q (ok=%v), want AC1009", v, ok)
 	}
-	if v, ok := findHeaderVal("$INSUNITS", "70"); !ok || v != "4" {
+	if v, ok := findDXFHeaderValue(pairs, "$INSUNITS", "70"); !ok || v != "4" {
 		t.Errorf("$INSUNITS = %q (ok=%v), want 4", v, ok)
 	}
-	if v, ok := findHeaderVal("$MEASUREMENT", "70"); !ok || v != "1" {
+	if v, ok := findDXFHeaderValue(pairs, "$MEASUREMENT", "70"); !ok || v != "1" {
 		t.Errorf("$MEASUREMENT = %q (ok=%v), want 1", v, ok)
 	}
-	if !hasPair("9", "$EXTMIN") || !hasPair("9", "$EXTMAX") {
+	if !hasDXFPair(pairs, "9", "$EXTMIN") || !hasDXFPair(pairs, "9", "$EXTMAX") {
 		t.Error("missing $EXTMIN or $EXTMAX in HEADER")
 	}
 
 	// Verify LTYPE table entries.
-	if !hasPair("2", "CONTINUOUS") || !hasPair("2", "CENTER") {
+	if !hasDXFPair(pairs, "2", "CONTINUOUS") || !hasDXFPair(pairs, "2", "CENTER") {
 		t.Error("missing CONTINUOUS or CENTER in LTYPE table")
 	}
+}
 
-	// Collect declared LAYER table names and verify deterministic sorted order.
-	var declaredLayers []string
-	inLayerTable := false
-	for i := 0; i < len(pairs); i++ {
-		if pairs[i] == (dxfPair{"0", "TABLE"}) && i+1 < len(pairs) && pairs[i+1] == (dxfPair{"2", "LAYER"}) {
-			inLayerTable = true
-			continue
-		}
-		if inLayerTable && pairs[i] == (dxfPair{"0", "ENDTAB"}) {
+func checkDXFPolyline(t *testing.T, pairs []dxfPair) {
+	t.Helper()
+	// Verify native R12 POLYLINE/VERTEX/SEQEND sequence structure.
+	foundPolylineSeq := false
+	for i := 0; i+12 < len(pairs); i++ {
+		if isDXFPolyline(pairs[i:]) {
+			foundPolylineSeq = true
 			break
 		}
-		if inLayerTable && pairs[i] == (dxfPair{"0", "LAYER"}) && i+1 < len(pairs) && pairs[i+1].code == "2" {
-			declaredLayers = append(declaredLayers, pairs[i+1].value)
-		}
 	}
+	if !foundPolylineSeq {
+		t.Error("expected native R12 POLYLINE -> VERTEX pair structure")
+	}
+
+	if !hasDXFPair(pairs, "1", "Line1Line2Line3") {
+		t.Error("expected TEXT entity with newlines stripped")
+	}
+}
+
+func isDXFPolyline(pairs []dxfPair) bool {
+	return pairs[0] == (dxfPair{"0", "POLYLINE"}) &&
+		pairs[1].code == "8" &&
+		pairs[2] == (dxfPair{"66", "1"}) &&
+		pairs[3].code == "70" &&
+		pairs[4] == (dxfPair{"10", "0"}) &&
+		pairs[5] == (dxfPair{"20", "0"}) &&
+		pairs[6] == (dxfPair{"30", "0"}) &&
+		pairs[7] == (dxfPair{"0", "VERTEX"}) &&
+		pairs[8] == (dxfPair{"8", pairs[1].value}) &&
+		pairs[9].code == "10" &&
+		pairs[10].code == "20" &&
+		pairs[11] == (dxfPair{"30", "0"})
+}
+
+func checkDXFLayers(t *testing.T, pairs []dxfPair, plan plans.Plan) {
+	t.Helper()
+	// Collect declared LAYER table names and verify deterministic sorted order.
+	declaredLayers := dxfDeclaredLayers(pairs)
 
 	if len(declaredLayers) == 0 {
 		t.Fatal("no layers declared in DXF LAYER table")
@@ -515,55 +579,32 @@ func TestWriteDXF(t *testing.T) {
 	}
 
 	for _, ent := range []string{"POLYLINE", "VERTEX", "SEQEND", "LINE", "CIRCLE", "TEXT"} {
-		if !hasPair("0", ent) {
+		if !hasDXFPair(pairs, "0", ent) {
 			t.Errorf("expected entity type %s in R12 ENTITIES section", ent)
 		}
 	}
-	if hasPair("0", "LWPOLYLINE") {
+	if hasDXFPair(pairs, "0", "LWPOLYLINE") {
 		t.Error("did not expect LWPOLYLINE in DXF R12 output")
 	}
+}
 
-	// Verify native R12 POLYLINE/VERTEX/SEQEND sequence structure.
-	foundPolylineSeq := false
-	for i := 0; i+12 < len(pairs); i++ {
-		if pairs[i] == (dxfPair{"0", "POLYLINE"}) &&
-			pairs[i+1].code == "8" &&
-			pairs[i+2] == (dxfPair{"66", "1"}) &&
-			pairs[i+3].code == "70" &&
-			pairs[i+4] == (dxfPair{"10", "0"}) &&
-			pairs[i+5] == (dxfPair{"20", "0"}) &&
-			pairs[i+6] == (dxfPair{"30", "0"}) &&
-			pairs[i+7] == (dxfPair{"0", "VERTEX"}) &&
-			pairs[i+8] == (dxfPair{"8", pairs[i+1].value}) &&
-			pairs[i+9].code == "10" &&
-			pairs[i+10].code == "20" &&
-			pairs[i+11] == (dxfPair{"30", "0"}) {
-			foundPolylineSeq = true
+func dxfDeclaredLayers(pairs []dxfPair) []string {
+	var declaredLayers []string
+	inLayerTable := false
+	for i := 0; i < len(pairs); i++ {
+		if pairs[i] == (dxfPair{"0", "TABLE"}) && i+1 < len(pairs) && pairs[i+1] == (dxfPair{"2", "LAYER"}) {
+			inLayerTable = true
+			continue
+		}
+		if inLayerTable && pairs[i] == (dxfPair{"0", "ENDTAB"}) {
 			break
 		}
-	}
-	if !foundPolylineSeq {
-		t.Error("expected native R12 POLYLINE -> VERTEX pair structure")
-	}
-
-	if !hasPair("1", "Line1Line2Line3") {
-		t.Error("expected TEXT entity with newlines stripped")
+		if inLayerTable && pairs[i] == (dxfPair{"0", "LAYER"}) && i+1 < len(pairs) && pairs[i+1].code == "2" {
+			declaredLayers = append(declaredLayers, pairs[i+1].value)
+		}
 	}
 
-	// Empty DXFVersion must default to R12.
-	var defaultBuf bytes.Buffer
-	if err := render.WriteDXFVersion(&defaultBuf, plan, ""); err != nil {
-		t.Fatalf("WriteDXFVersion(\"\") failed: %v", err)
-	}
-	if !bytes.Equal(buf1.Bytes(), defaultBuf.Bytes()) {
-		t.Error("WriteDXFVersion with empty version did not match WriteDXF (R12)")
-	}
-
-	// Unsupported DXFVersion must return an error.
-	var badBuf bytes.Buffer
-	if err := render.WriteDXFVersion(&badBuf, plan, render.DXFVersion("2018")); err == nil {
-		t.Error("expected error for unsupported DXFVersion")
-	}
+	return declaredLayers
 }
 
 func TestWriteDXFVersion_2000(t *testing.T) {
@@ -585,15 +626,6 @@ func TestWriteDXFVersion_2000(t *testing.T) {
 		t.Fatalf("expected DXF to end with 0/EOF, got %+v", pairs[len(pairs)-1])
 	}
 
-	hasPair := func(code, value string) bool {
-		for _, p := range pairs {
-			if p.code == code && p.value == value {
-				return true
-			}
-		}
-		return false
-	}
-
 	var acadVer string
 	for i := 0; i+1 < len(pairs); i++ {
 		if pairs[i].code == "9" && pairs[i].value == "$ACADVER" && pairs[i+1].code == "1" {
@@ -606,12 +638,12 @@ func TestWriteDXFVersion_2000(t *testing.T) {
 	}
 
 	for _, ent := range []string{"LWPOLYLINE", "LINE", "CIRCLE", "TEXT"} {
-		if !hasPair("0", ent) {
+		if !hasDXFPair(pairs, "0", ent) {
 			t.Errorf("expected entity type %s in DXF 2000 ENTITIES section", ent)
 		}
 	}
 	for _, legacy := range []string{"POLYLINE", "VERTEX", "SEQEND"} {
-		if hasPair("0", legacy) {
+		if hasDXFPair(pairs, "0", legacy) {
 			t.Errorf("did not expect R12 entity %s in DXF 2000 output", legacy)
 		}
 	}
@@ -724,62 +756,89 @@ func TestDatumOptions_DXFAndSVG(t *testing.T) {
 	}
 
 	for _, datum := range []string{plans.DatumCenterlineBridge, plans.DatumCenterlineNut, plans.DatumNeckPocket} {
-		t.Run(datum, func(t *testing.T) {
-			p, err := plans.Generate(spec, plans.Options{Datum: datum})
-			if err != nil {
-				t.Fatalf("Generate(Datum=%q) failed: %v", datum, err)
-			}
-
-			var svgBuf bytes.Buffer
-			if err := render.WriteSVG(&svgBuf, p); err != nil {
-				t.Fatalf("WriteSVG failed: %v", err)
-			}
-			var doc xmlSVG
-			if err := xml.Unmarshal(svgBuf.Bytes(), &doc); err != nil {
-				t.Fatalf("SVG xml.Unmarshal failed: %v", err)
-			}
-			var foundDatum bool
-			for _, g := range doc.Groups[0].Groups {
-				if g.ID == plans.LayerDatum {
-					foundDatum = true
-					if len(g.Circles) != 1 || g.Circles[0].CX != "0" || g.Circles[0].CY != "0" {
-						t.Errorf("SVG DATUM circle = %+v, want cx=0 cy=0", g.Circles)
-					}
-					if len(g.Lines) != 2 || g.Lines[0].X1 != "-6" || g.Lines[0].X2 != "6" {
-						t.Errorf("SVG DATUM lines = %+v, want cross centered at (0, 0)", g.Lines)
-					}
-				}
-			}
-			if !foundDatum {
-				t.Error("SVG missing DATUM group")
-			}
-
-			var dxfBuf bytes.Buffer
-			if err := render.WriteDXF(&dxfBuf, p); err != nil {
-				t.Fatalf("WriteDXF failed: %v", err)
-			}
-			pairs := parseDXFPairs(t, dxfBuf.String())
-			var extMinX, extMinY string
-			var foundDXFDatumCircle bool
-			for i := 0; i < len(pairs); i++ {
-				if pairs[i] == (dxfPair{"9", "$EXTMIN"}) && i+2 < len(pairs) {
-					extMinX = pairs[i+1].value
-					extMinY = pairs[i+2].value
-				}
-				if pairs[i] == (dxfPair{"0", "CIRCLE"}) && i+5 < len(pairs) && pairs[i+1] == (dxfPair{"8", "DATUM"}) {
-					if pairs[i+2].value == "0" && pairs[i+3].value == "0" {
-						foundDXFDatumCircle = true
-					}
-				}
-			}
-			if !foundDXFDatumCircle {
-				t.Error("DXF missing CIRCLE on DATUM layer at (0, 0)")
-			}
-			wantExtMinX := render.FmtMM(p.Bounds.MinX - p.DatumOrigin.X)
-			wantExtMinY := render.FmtMM(p.Bounds.MinY - p.DatumOrigin.Y)
-			if extMinX != wantExtMinX || extMinY != wantExtMinY {
-				t.Errorf("DXF $EXTMIN = (%s, %s), want (%s, %s)", extMinX, extMinY, wantExtMinX, wantExtMinY)
-			}
-		})
+		t.Run(datum, func(t *testing.T) { checkDatumOutput(t, spec, datum) })
 	}
+}
+
+func checkDatumOutput(t *testing.T, spec plans.Spec, datum string) {
+	t.Helper()
+
+	p, err := plans.Generate(spec, plans.Options{Datum: datum})
+	if err != nil {
+		t.Fatalf("Generate(Datum=%q) failed: %v", datum, err)
+	}
+
+	var svgBuf bytes.Buffer
+	if err := render.WriteSVG(&svgBuf, p); err != nil {
+		t.Fatalf("WriteSVG failed: %v", err)
+	}
+	var doc xmlSVG
+	if err := xml.Unmarshal(svgBuf.Bytes(), &doc); err != nil {
+		t.Fatalf("SVG xml.Unmarshal failed: %v", err)
+	}
+	var foundDatum bool
+	for _, g := range doc.Groups[0].Groups {
+		if g.ID == plans.LayerDatum {
+			foundDatum = true
+			if len(g.Circles) != 1 || g.Circles[0].CX != "0" || g.Circles[0].CY != "0" {
+				t.Errorf("SVG DATUM circle = %+v, want cx=0 cy=0", g.Circles)
+			}
+			if len(g.Lines) != 2 || g.Lines[0].X1 != "-6" || g.Lines[0].X2 != "6" {
+				t.Errorf("SVG DATUM lines = %+v, want cross centered at (0, 0)", g.Lines)
+			}
+		}
+	}
+	if !foundDatum {
+		t.Error("SVG missing DATUM group")
+	}
+
+	checkDatumDXF(t, p)
+}
+
+func checkDatumDXF(t *testing.T, p plans.Plan) {
+	t.Helper()
+	var dxfBuf bytes.Buffer
+	if err := render.WriteDXF(&dxfBuf, p); err != nil {
+		t.Fatalf("WriteDXF failed: %v", err)
+	}
+	pairs := parseDXFPairs(t, dxfBuf.String())
+	var extMinX, extMinY string
+	var foundDXFDatumCircle bool
+	for i := 0; i < len(pairs); i++ {
+		if pairs[i] == (dxfPair{"9", "$EXTMIN"}) && i+2 < len(pairs) {
+			extMinX = pairs[i+1].value
+			extMinY = pairs[i+2].value
+		}
+		if pairs[i] == (dxfPair{"0", "CIRCLE"}) && i+5 < len(pairs) && pairs[i+1] == (dxfPair{"8", "DATUM"}) {
+			if pairs[i+2].value == "0" && pairs[i+3].value == "0" {
+				foundDXFDatumCircle = true
+			}
+		}
+	}
+	if !foundDXFDatumCircle {
+		t.Error("DXF missing CIRCLE on DATUM layer at (0, 0)")
+	}
+	wantExtMinX := render.FmtMM(p.Bounds.MinX - p.DatumOrigin.X)
+	wantExtMinY := render.FmtMM(p.Bounds.MinY - p.DatumOrigin.Y)
+	if extMinX != wantExtMinX || extMinY != wantExtMinY {
+		t.Errorf("DXF $EXTMIN = (%s, %s), want (%s, %s)", extMinX, extMinY, wantExtMinX, wantExtMinY)
+	}
+}
+
+func hasDXFPair(pairs []dxfPair, code, value string) bool {
+	for _, p := range pairs {
+		if p.code == code && p.value == value {
+			return true
+		}
+	}
+	return false
+}
+
+func findDXFHeaderValue(pairs []dxfPair, varName, valCode string) (string, bool) {
+	for i := 0; i+1 < len(pairs); i++ {
+		if pairs[i].code == "9" && pairs[i].value == varName && pairs[i+1].code == valCode {
+			return pairs[i+1].value, true
+		}
+	}
+	return "", false
 }

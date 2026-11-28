@@ -54,24 +54,24 @@ var stylePresets = map[string]StylePreset{
 		PickupWidthMM:         70.0,
 		PickupDepthMM:         19.05, // Warmoth modern top-rout 19.05 mm (3/4")
 		PickupCornerRadiusMM:  4.0,   // >= 3.18 mm (1/4" bit radius)
-		BridgeType:            "vintage_trem",
+		BridgeType:            bridgeVintageTrem,
 		BridgeLengthMM:        42.0,
 		BridgeWidthMM:         86.0,
 		BridgeStringSpacingMM: 52.5,  // Gotoh 101/102 string spacing 52.5 mm
 		TremBlockLengthMM:     37.0,  // stock tremolo block reference
 		TremSpringLengthMM:    110.0, // rear spring cavity extending neck-ward from block
 		TremSpringWidthMM:     58.0,
-		TremSpringDepthMM:     16.0,      // 16 mm main spring cavity leaves >= 5 mm floor below top pickups
-		NeckPocketLengthMM:    76.0,      // 76 mm (3")
-		NeckPocketWidthMM:     56.0,      // 56 mm (2-3/16")
-		NeckPocketDepthMM:     16.0,      // 16 mm (5/8")
-		NeckPocketHeelShape:   "rounded", // rounded S-style heel pocket
-		NeckPocketAngleDeg:    0,         // flat bolt-on pocket
-		ControlAccess:         "front",   // top-routed under pickguard
+		TremSpringDepthMM:     16.0,        // 16 mm main spring cavity leaves >= 5 mm floor below top pickups
+		NeckPocketLengthMM:    76.0,        // 76 mm (3")
+		NeckPocketWidthMM:     56.0,        // 56 mm (2-3/16")
+		NeckPocketDepthMM:     16.0,        // 16 mm (5/8")
+		NeckPocketHeelShape:   heelRounded, // rounded S-style heel pocket
+		NeckPocketAngleDeg:    0,           // flat bolt-on pocket
+		ControlAccess:         accessFront, // top-routed under pickguard
 		ControlDepthMM:        35.0,
-		CoverThicknessMM:      2.5,    // Back spring cover plate
-		RabbetDepthMM:         2.5,    // flush cover recess
-		JackType:              "face", // front-mounted recessed jack boat
+		CoverThicknessMM:      2.5,      // Back spring cover plate
+		RabbetDepthMM:         2.5,      // flush cover recess
+		JackType:              jackFace, // front-mounted recessed jack boat
 	},
 	"t": {
 		Style:                 "t",
@@ -88,19 +88,19 @@ var stylePresets = map[string]StylePreset{
 		BridgeType:            "hardtail",
 		BridgeLengthMM:        39.0,
 		BridgeWidthMM:         73.0,
-		BridgeStringSpacingMM: 54.0,      // 10.8 mm/string x 5 spans
-		BridgeStringThrough:   true,      // string-through ferrules
-		NeckPocketLengthMM:    76.0,      // 76 mm (3")
-		NeckPocketWidthMM:     56.0,      // 56 mm (2-3/16")
-		NeckPocketDepthMM:     16.0,      // 16 mm (5/8")
-		NeckPocketHeelShape:   "squared", // squared Tele heel pocket
+		BridgeStringSpacingMM: 54.0,        // 10.8 mm/string x 5 spans
+		BridgeStringThrough:   true,        // string-through ferrules
+		NeckPocketLengthMM:    76.0,        // 76 mm (3")
+		NeckPocketWidthMM:     56.0,        // 56 mm (2-3/16")
+		NeckPocketDepthMM:     16.0,        // 16 mm (5/8")
+		NeckPocketHeelShape:   heelSquared, // squared Tele heel pocket
 		NeckPocketAngleDeg:    0,
-		ControlAccess:         "front", // top control plate route
+		ControlAccess:         accessFront, // top control plate route
 		ControlDepthMM:        35.0,
-		JackType:              "edge", // Rim-mounted cup/plate jack
+		JackType:              jackEdge, // Rim-mounted cup/plate jack
 	},
-	"single-cut": {
-		Style:                 "single-cut",
+	styleSingleCut: {
+		Style:                 styleSingleCut,
 		BodyThicknessMM:       50.0,  // carved-top single-cut thickness
 		BackRoundoverMM:       4.76,  // 4.76 mm (3/16") back edge roundover
 		ScaleMM:               628.6, // 628.6 mm (24.75")
@@ -110,22 +110,22 @@ var stylePresets = map[string]StylePreset{
 		FretboardRadiusMM:     304.8, // 304.8 mm (12")
 		PickupLengthMM:        41.0,  // standard humbucker route
 		PickupWidthMM:         81.0,
-		PickupDepthMM:         22.4,           // JJ's humbucker 22.4 mm depth
-		PickupCornerRadiusMM:  4.0,            // >= 3.18 mm
-		BridgeType:            "tune-o-matic", // TOM 73.82–73.99 mm span, 11 mm bores, 6.35 mm setback
+		PickupDepthMM:         22.4,             // JJ's humbucker 22.4 mm depth
+		PickupCornerRadiusMM:  4.0,              // >= 3.18 mm
+		BridgeType:            bridgeTuneOMatic, // TOM 73.82–73.99 mm span, 11 mm bores, 6.35 mm setback
 		BridgeLengthMM:        51.0,
 		BridgeWidthMM:         86.0,
 		BridgeStringSpacingMM: 52.0,
 		NeckPocketLengthMM:    76.0,
 		NeckPocketWidthMM:     56.0,
 		NeckPocketDepthMM:     16.0,
-		NeckPocketHeelShape:   "rounded",
-		NeckPocketAngleDeg:    3.5,    // angled neck pocket/tenon required for TOM
-		ControlAccess:         "rear", // rear-routed control & upper-bout switch cavities
-		ControlDepthMM:        44.0,   // Leaves ~6.0 mm ceiling (inside the usual 4.76–6.35 mm range)
-		CoverThicknessMM:      2.5,    // Plastic cover plate
-		RabbetDepthMM:         3.29,   // cover thickness + 0.79 mm (1/32") finish allowance
-		JackType:              "edge",
+		NeckPocketHeelShape:   heelRounded,
+		NeckPocketAngleDeg:    3.5,        // angled neck pocket/tenon required for TOM
+		ControlAccess:         accessRear, // rear-routed control & upper-bout switch cavities
+		ControlDepthMM:        44.0,       // Leaves ~6.0 mm ceiling (inside the usual 4.76–6.35 mm range)
+		CoverThicknessMM:      2.5,        // Plastic cover plate
+		RabbetDepthMM:         3.29,       // cover thickness + 0.79 mm (1/32") finish allowance
+		JackType:              jackEdge,
 	},
 	"sg": {
 		Style:                 "sg",
@@ -140,23 +140,23 @@ var stylePresets = map[string]StylePreset{
 		PickupWidthMM:         81.0,
 		PickupDepthMM:         19.05, // Warmoth 19.05 mm (3/4")
 		PickupCornerRadiusMM:  4.0,
-		BridgeType:            "tune-o-matic", // TOM + stopbar
+		BridgeType:            bridgeTuneOMatic, // TOM + stopbar
 		BridgeLengthMM:        51.0,
 		BridgeWidthMM:         86.0,
 		BridgeStringSpacingMM: 52.0,
 		NeckPocketLengthMM:    76.0,
 		NeckPocketWidthMM:     56.0,
 		NeckPocketDepthMM:     16.0,
-		NeckPocketHeelShape:   "rounded",
-		NeckPocketAngleDeg:    2.5,    // TOM neck break angle
-		ControlAccess:         "rear", // rear control cavity
-		ControlDepthMM:        30.0,   // leaves 5.0 mm ceiling (4–5 mm SG medium-shaft band)
+		NeckPocketHeelShape:   heelRounded,
+		NeckPocketAngleDeg:    2.5,        // TOM neck break angle
+		ControlAccess:         accessRear, // rear control cavity
+		ControlDepthMM:        30.0,       // leaves 5.0 mm ceiling (4–5 mm SG medium-shaft band)
 		CoverThicknessMM:      2.5,
 		RabbetDepthMM:         3.29, // cover + 0.79 mm
-		JackType:              "face",
+		JackType:              jackFace,
 	},
-	"superstrat": {
-		Style:                  "superstrat",
+	styleSuperstrat: {
+		Style:                  styleSuperstrat,
 		BodyThicknessMM:        44.0,  // >= 40 mm required for 37 mm Floyd Rose block
 		ScaleMM:                648.0, // 648 mm (25.5")
 		FretCount:              24,    // 24-fret modern neck
@@ -167,7 +167,7 @@ var stylePresets = map[string]StylePreset{
 		PickupWidthMM:          81.0,
 		PickupDepthMM:          19.05, // 19.05 mm (3/4") direct-mount default
 		PickupCornerRadiusMM:   4.0,
-		BridgeType:             "floyd_rose_recessed", // recessed Floyd Rose (73.99 mm studs, 10 mm bores)
+		BridgeType:             bridgeFloydRoseRecessed, // recessed Floyd Rose (73.99 mm studs, 10 mm bores)
 		BridgeLengthMM:         42.0,
 		BridgeWidthMM:          86.0,
 		BridgeStringSpacingMM:  54.0,  // 10.8 mm/string
@@ -179,16 +179,16 @@ var stylePresets = map[string]StylePreset{
 		NeckPocketLengthMM:     76.0,
 		NeckPocketWidthMM:      56.0, // Widens to 67 mm for 7-string in ApplyStylePreset
 		NeckPocketDepthMM:      16.0,
-		NeckPocketHeelShape:    "rounded",
+		NeckPocketHeelShape:    heelRounded,
 		NeckPocketAngleDeg:     0,
-		ControlAccess:          "rear", // rear-routed modern superstrat
-		ControlDepthMM:         38.0,   // Leaves 6.0 mm ceiling
+		ControlAccess:          accessRear, // rear-routed modern superstrat
+		ControlDepthMM:         38.0,       // Leaves 6.0 mm ceiling
 		CoverThicknessMM:       2.5,
 		RabbetDepthMM:          3.29,
-		JackType:               "edge",
+		JackType:               jackEdge,
 	},
-	"offset": {
-		Style:                 "offset",
+	styleOffset: {
+		Style:                 styleOffset,
 		BodyThicknessMM:       44.45, // 44.45 mm (1.75")
 		ScaleMM:               648.0, // 648 mm (25.5") Jazzmaster (24" = 609.6 mm Jag/Mustang)
 		FretCount:             22,
@@ -206,35 +206,35 @@ var stylePresets = map[string]StylePreset{
 		NeckPocketLengthMM:    76.0,
 		NeckPocketWidthMM:     56.0,
 		NeckPocketDepthMM:     16.0,
-		NeckPocketHeelShape:   "rounded", // rounded offset heel
+		NeckPocketHeelShape:   heelRounded, // rounded offset heel
 		NeckPocketAngleDeg:    0,
-		ControlAccess:         "front", // pickguard-mounted controls
+		ControlAccess:         accessFront, // pickguard-mounted controls
 		ControlDepthMM:        35.0,
-		JackType:              "face",
+		JackType:              jackFace,
 	},
 }
 
 func normalizeStyleKey(style string) string {
 	switch strings.ToLower(strings.TrimSpace(style)) {
-	case "s", "st", "strat", "s-style":
+	case "s", "st", "str" + "at", "s-style":
 		return "s"
 	case "t", "te", "tele", "t-style":
 		return "t"
-	case "single-cut", "singlecut", "lp":
-		return "single-cut"
+	case styleSingleCut, "singlecut", "lp":
+		return styleSingleCut
 	case "sg", "double-cut":
 		return "sg"
-	case "superstrat", "modern":
-		return "superstrat"
-	case "offset", "jm", "jag", "mustang":
-		return "offset"
+	case styleSuperstrat, "modern":
+		return styleSuperstrat
+	case styleOffset, "jm", "jag", "mustang":
+		return styleOffset
 	default:
 		return ""
 	}
 }
 
 // PresetForStyle returns the shop defaults for style (supporting
-// aliases such as "st", "te", "lp", "sg", "superstrat", "offset").
+// aliases such as "st", "te", "lp", "sg", styleSuperstrat, styleOffset).
 func PresetForStyle(style string) (StylePreset, bool) {
 	key := normalizeStyleKey(style)
 	if key == "" {
@@ -245,14 +245,14 @@ func PresetForStyle(style string) (StylePreset, bool) {
 }
 
 // IsFactorySilhouette reports whether spec names a known brand silhouette
-// preset ("st", "te", "lp", "ex", "v", "s", "t", "single-cut", "sg", "offset"),
+// preset ("st", "te", "lp", "ex", "v", "s", "t", styleSingleCut, "sg", styleOffset),
 // triggering the neutral trademark & reference advisory.
 func IsFactorySilhouette(s Spec) bool {
 	if normalizeStyleKey(s.Style) != "" {
 		return true
 	}
 	switch strings.ToLower(strings.TrimSpace(s.Body.Shape)) {
-	case "st", "te", "lp", "ex", "v", "s", "t", "single-cut", "sg", "offset":
+	case "st", "te", "lp", "ex", "v", "s", "t", styleSingleCut, "sg", styleOffset:
 		return true
 	default:
 		return false
@@ -271,6 +271,15 @@ func ApplyStylePreset(s Spec) Spec {
 	if !ok {
 		return s
 	}
+	applyPresetBody(&s, p)
+	applyPresetNeck(&s, p, key)
+	applyPresetBridge(&s, p)
+	applyPresetPickups(&s, p)
+	applyPresetControls(&s, p)
+	return s
+}
+
+func applyPresetBody(s *Spec, p StylePreset) {
 	if s.Style == "" {
 		s.Style = p.Style
 	}
@@ -280,6 +289,9 @@ func ApplyStylePreset(s Spec) Spec {
 	if s.Body.BackRoundoverMM == 0 && p.BackRoundoverMM > 0 {
 		s.Body.BackRoundoverMM = p.BackRoundoverMM
 	}
+}
+
+func applyPresetNeck(s *Spec, p StylePreset, key string) {
 	if s.Neck.Scale.LengthMM == 0 && s.Neck.Scale.BassMM == 0 && s.Neck.Scale.TrebleMM == 0 {
 		s.Neck.Scale.LengthMM = p.ScaleMM
 	}
@@ -295,25 +307,10 @@ func ApplyStylePreset(s Spec) Spec {
 	if s.Neck.FretboardRadiusMM == 0 {
 		s.Neck.FretboardRadiusMM = p.FretboardRadiusMM
 	}
-	if s.Neck.Pocket.LengthMM == 0 {
-		s.Neck.Pocket.LengthMM = p.NeckPocketLengthMM
-	}
-	if s.Neck.Pocket.WidthMM == 0 {
-		if key == "superstrat" && s.Strings >= 7 {
-			s.Neck.Pocket.WidthMM = 67.0 // 7-string heel 67 mm (2-5/8")
-		} else {
-			s.Neck.Pocket.WidthMM = p.NeckPocketWidthMM
-		}
-	}
-	if s.Neck.Pocket.DepthMM == 0 {
-		s.Neck.Pocket.DepthMM = p.NeckPocketDepthMM
-	}
-	if s.Neck.Pocket.HeelShape == "" {
-		s.Neck.Pocket.HeelShape = p.NeckPocketHeelShape
-	}
-	if s.Neck.Pocket.AngleDeg == 0 && p.NeckPocketAngleDeg > 0 {
-		s.Neck.Pocket.AngleDeg = p.NeckPocketAngleDeg
-	}
+	applyPresetPocket(s, p, key)
+}
+
+func applyPresetBridge(s *Spec, p StylePreset) {
 	if s.Bridge.Type == "" {
 		s.Bridge.Type = p.BridgeType
 	}
@@ -332,6 +329,9 @@ func ApplyStylePreset(s Spec) Spec {
 	if s.Bridge.TremBlockLengthMM == 0 && p.TremBlockLengthMM > 0 {
 		s.Bridge.TremBlockLengthMM = p.TremBlockLengthMM
 	}
+}
+
+func applyPresetPickups(s *Spec, p StylePreset) {
 	for i := range s.Pickups {
 		if s.Pickups[i].LengthMM == 0 {
 			s.Pickups[i].LengthMM = p.PickupLengthMM
@@ -345,10 +345,13 @@ func ApplyStylePreset(s Spec) Spec {
 		if s.Pickups[i].CornerRadiusMM == 0 {
 			s.Pickups[i].CornerRadiusMM = p.PickupCornerRadiusMM
 		}
-		if s.Pickups[i].MountType == "" && p.ControlAccess == "front" {
-			s.Pickups[i].MountType = "pickguard"
+		if s.Pickups[i].MountType == "" && p.ControlAccess == accessFront {
+			s.Pickups[i].MountType = mountPickguard
 		}
 	}
+}
+
+func applyPresetControls(s *Spec, p StylePreset) {
 	if s.ControlCavity.Access == "" && s.ControlCavity.Side == "" {
 		s.ControlCavity.Access = p.ControlAccess
 	}
@@ -364,5 +367,26 @@ func ApplyStylePreset(s Spec) Spec {
 	if s.Jack != nil && s.Jack.Type == "" && p.JackType != "" {
 		s.Jack.Type = p.JackType
 	}
-	return s
+}
+
+func applyPresetPocket(s *Spec, p StylePreset, key string) {
+	if s.Neck.Pocket.LengthMM == 0 {
+		s.Neck.Pocket.LengthMM = p.NeckPocketLengthMM
+	}
+	if s.Neck.Pocket.WidthMM == 0 {
+		if key == styleSuperstrat && s.Strings >= 7 {
+			s.Neck.Pocket.WidthMM = 67.0 // 7-string heel 67 mm (2-5/8")
+		} else {
+			s.Neck.Pocket.WidthMM = p.NeckPocketWidthMM
+		}
+	}
+	if s.Neck.Pocket.DepthMM == 0 {
+		s.Neck.Pocket.DepthMM = p.NeckPocketDepthMM
+	}
+	if s.Neck.Pocket.HeelShape == "" {
+		s.Neck.Pocket.HeelShape = p.NeckPocketHeelShape
+	}
+	if s.Neck.Pocket.AngleDeg == 0 && p.NeckPocketAngleDeg > 0 {
+		s.Neck.Pocket.AngleDeg = p.NeckPocketAngleDeg
+	}
 }

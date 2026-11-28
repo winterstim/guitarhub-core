@@ -81,8 +81,7 @@ func TestGenerate_LayersDeterminismAndOffset(t *testing.T) {
 	}
 }
 
-func TestGenerate_InsideOutlineValidationAndJackModes(t *testing.T) {
-	// 1. Control cavity crossing outline fails with ErrRouteOutsideOutline naming layer and element.
+func TestGenerate_InsideOutlineValidationAndJackModes_1(t *testing.T) { // 1. Control cavity crossing outline fails with ErrRouteOutsideOutline naming layer and element.
 	spec := sampleSpec()
 	spec.ControlCavity.Polygon = []plans.Point{
 		{-380, 90},
@@ -98,8 +97,9 @@ func TestGenerate_InsideOutlineValidationAndJackModes(t *testing.T) {
 	if !errors.As(err, &ve) || ve.Layer != plans.LayerControlCavity || ve.Element != "control-cavity" {
 		t.Errorf("unexpected ValidationError fields: %+v", ve)
 	}
+}
 
-	// 2. Face jack too close to outline edge fails with Layer=HOLES, Element=jack-face.
+func TestGenerate_InsideOutlineValidationAndJackModes_2(t *testing.T) { // 2. Face jack too close to outline edge fails with Layer=HOLES, Element=jack-face.
 	spec2 := sampleSpec()
 	spec2.Jack = &plans.JackSpec{
 		Type:       "face",
@@ -107,7 +107,7 @@ func TestGenerate_InsideOutlineValidationAndJackModes(t *testing.T) {
 		DiameterMM: 22.0,
 		DepthMM:    35.0,
 	}
-	_, err = plans.Generate(spec2, plans.Options{})
+	_, err := plans.Generate(spec2, plans.Options{})
 	if !errors.Is(err, plans.ErrRouteOutsideOutline) {
 		t.Fatalf("expected ErrRouteOutsideOutline for edge-sitting face jack, got %v", err)
 	}
@@ -115,8 +115,9 @@ func TestGenerate_InsideOutlineValidationAndJackModes(t *testing.T) {
 	if !errors.As(err, &ve2) || ve2.Layer != plans.LayerHoles || ve2.Element != "jack-face" {
 		t.Errorf("unexpected ValidationError for face jack: %+v", ve2)
 	}
+}
 
-	// 3. Edge jack on the rim passes and emits outline marker + bore axis lines.
+func TestGenerate_InsideOutlineValidationAndJackModes_3(t *testing.T) { // 3. Edge jack on the rim passes and emits outline marker + bore axis lines.
 	spec3 := sampleSpec()
 	spec3.Jack = &plans.JackSpec{
 		Type:       "edge",
@@ -141,8 +142,9 @@ func TestGenerate_InsideOutlineValidationAndJackModes(t *testing.T) {
 	if len(holesLayer.Lines) < 2 {
 		t.Errorf("expected jack-edge-axis and jack-edge-entry lines on HOLES, got %d", len(holesLayer.Lines))
 	}
+}
 
-	// 4. Separate switch cavity violating edge margin fails naming SWITCH_CAVITY.
+func TestGenerate_InsideOutlineValidationAndJackModes_4(t *testing.T) { // 4. Separate switch cavity violating edge margin fails naming SWITCH_CAVITY.
 	spec4 := sampleSpec()
 	sep := true
 	spec4.Switch = &plans.SwitchSpec{
@@ -152,7 +154,7 @@ func TestGenerate_InsideOutlineValidationAndJackModes(t *testing.T) {
 		DepthMM:        34.0,
 		SeparateCavity: &sep,
 	}
-	_, err = plans.Generate(spec4, plans.Options{})
+	_, err := plans.Generate(spec4, plans.Options{})
 	if !errors.Is(err, plans.ErrRouteOutsideOutline) {
 		t.Fatalf("expected ErrRouteOutsideOutline for close switch cavity, got %v", err)
 	}
@@ -219,8 +221,7 @@ func TestGenerate_ControlCavityFollowsLayout(t *testing.T) {
 	}
 }
 
-func TestGenerate_WebAndFloorRulesAndBackLayers(t *testing.T) {
-	// 1. Control cavity too close to pickup -> fails with ErrRoutesTooClose naming both elements & gap.
+func TestGenerate_WebAndFloorRulesAndBackLayers_1(t *testing.T) { // 1. Control cavity too close to pickup -> fails with ErrRoutesTooClose naming both elements & gap.
 	spec := sampleSpec()
 	spec.ControlCavity.Access = "front"
 	// Place volume knob right next to bridge humbucker edge (Y=39.5) so even minimum pot clearance cannot keep 6 mm web.
@@ -243,8 +244,9 @@ func TestGenerate_WebAndFloorRulesAndBackLayers(t *testing.T) {
 	if ve.Element != "control-cavity" && ve.OtherElement != "control-cavity" {
 		t.Errorf("expected control-cavity in error, got %+v", ve)
 	}
+}
 
-	// 2. Tremolo spring cavity overlapping rear control cavity -> fails with ErrRoutesTooClose.
+func TestGenerate_WebAndFloorRulesAndBackLayers_2(t *testing.T) { // 2. Tremolo spring cavity overlapping rear control cavity -> fails with ErrRoutesTooClose.
 	specTrem := sampleSpec()
 	specTrem.ControlCavity.Access = "rear"
 	specTrem.ControlCavity.DepthMM = 10.0
@@ -255,7 +257,7 @@ func TestGenerate_WebAndFloorRulesAndBackLayers(t *testing.T) {
 		{-270, 55},
 		{-330, 55},
 	}
-	_, err = plans.Generate(specTrem, plans.Options{})
+	_, err := plans.Generate(specTrem, plans.Options{})
 	if !errors.Is(err, plans.ErrRoutesTooClose) {
 		t.Fatalf("expected ErrRoutesTooClose for trem spring cavity vs rear control cavity, got %v", err)
 	}
@@ -263,8 +265,9 @@ func TestGenerate_WebAndFloorRulesAndBackLayers(t *testing.T) {
 	if !errors.As(err, &ve2) || ve2.Code != plans.CodeRoutesTooClose {
 		t.Fatalf("expected CodeRoutesTooClose, got %+v", ve2)
 	}
+}
 
-	// 3. Cross-face floor too thin: top pocket overlapping rear control cavity past (thickness - FloorMM).
+func TestGenerate_WebAndFloorRulesAndBackLayers_3(t *testing.T) { // 3. Cross-face floor too thin: top pocket overlapping rear control cavity past (thickness - FloorMM).
 	specFloor := sampleSpec()
 	specFloor.Bridge = plans.BridgeSpec{
 		Type:            "hardtail",
@@ -282,12 +285,13 @@ func TestGenerate_WebAndFloorRulesAndBackLayers(t *testing.T) {
 		{-280, 20},
 		{-315, 20},
 	}
-	_, err = plans.Generate(specFloor, plans.Options{})
+	_, err := plans.Generate(specFloor, plans.Options{})
 	if !errors.Is(err, plans.ErrRoutesTooClose) {
 		t.Fatalf("expected ErrRoutesTooClose for thin cross-face floor, got %v", err)
 	}
+}
 
-	// 4. Tremolo generates TREM_BLOCK_ROUTE (through), TREM_SPRING_CAVITY (back + 2 claw holes), BACK_PLATE (back) + 6 screws.
+func TestGenerate_WebAndFloorRulesAndBackLayers_4(t *testing.T) { // 4. Tremolo generates TREM_BLOCK_ROUTE (through), TREM_SPRING_CAVITY (back + 2 claw holes), BACK_PLATE (back) + 6 screws.
 	pTrem, err := plans.Generate(sampleSpec(), plans.Options{})
 	if err != nil {
 		t.Fatalf("standard tremolo Generate failed: %v", err)
@@ -301,8 +305,9 @@ func TestGenerate_WebAndFloorRulesAndBackLayers(t *testing.T) {
 	if l, ok := pTrem.Layer(plans.LayerBackPlate); !ok || len(l.Routes) != 1 || len(l.Holes) != 6 {
 		t.Errorf("expected 1 route and 6 screws on BACK_PLATE, got %+v", l)
 	}
+}
 
-	// 5. String-through hardtail generates STRING_FERRULE holes on back and zero tremolo cavities.
+func TestGenerate_WebAndFloorRulesAndBackLayers_5(t *testing.T) { // 5. String-through hardtail generates STRING_FERRULE holes on back and zero tremolo cavities.
 	specHT := sampleSpec()
 	specHT.Bridge = plans.BridgeSpec{
 		Type:            "hardtail",
@@ -353,64 +358,73 @@ func TestGenerate_RejectsInvalidOutlines(t *testing.T) {
 func TestTremoloSpringCavityDirectionAndClawHoles(t *testing.T) {
 	bridgeTypes := []string{"vintage_trem", "trem_2point", "floyd_rose_recessed"}
 	for _, bt := range bridgeTypes {
-		t.Run(bt, func(t *testing.T) {
-			spec := sampleSpec()
-			spec.Bridge.Type = bt
-			if bt == "floyd_rose_recessed" {
-				spec.Bridge.TremBlockLengthMM = 37.0
-			}
-			plan, err := plans.Generate(spec, plans.Options{})
-			if err != nil {
-				t.Fatalf("Generate(%s) failed: %v", bt, err)
-			}
+		t.Run(bt, func(t *testing.T) { checkTremoloCavity(t, bt) })
+	}
+}
 
-			neckLayer, _ := plan.Layer(plans.LayerNeckPocket)
-			blockLayer, _ := plan.Layer(plans.LayerTremBlockRoute)
-			springLayer, _ := plan.Layer(plans.LayerTremSpringCavity)
-			plateLayer, _ := plan.Layer(plans.LayerBackPlate)
+func checkTremoloCavity(t *testing.T, bt string) {
+	t.Helper()
 
-			neckB := plans.PolygonBounds(neckLayer.Routes[0].Points)
-			blockB := plans.PolygonBounds(blockLayer.Routes[0].Points)
-			springB := plans.PolygonBounds(springLayer.Routes[0].Points)
-			plateB := plans.PolygonBounds(plateLayer.Routes[0].Points)
+	spec := sampleSpec()
+	spec.Bridge.Type = bt
+	if bt == "floyd_rose_recessed" {
+		spec.Bridge.TremBlockLengthMM = 37.0
+	}
+	plan, err := plans.Generate(spec, plans.Options{})
+	if err != nil {
+		t.Fatalf("Generate(%s) failed: %v", bt, err)
+	}
 
-			// Spring cavity must extend from the block toward the neck (+X), lying between block and neck pocket.
-			if springB.Center().X <= blockB.Center().X {
-				t.Errorf("spring cavity center X %.2f must lie neck-ward (+X) of block center X %.2f", springB.Center().X, blockB.Center().X)
-			}
-			if springB.MaxX >= neckB.MinX {
-				t.Errorf("spring cavity MaxX %.2f must stay tail-ward (-X) of neck pocket MinX %.2f", springB.MaxX, neckB.MinX)
-			}
-			if springB.MinX > blockB.MaxX || springB.MaxX <= blockB.MaxX {
-				t.Errorf("spring cavity [%.2f..%.2f] should start at block route [%.2f..%.2f] and extend +X",
-					springB.MinX, springB.MaxX, blockB.MinX, blockB.MaxX)
-			}
+	neckLayer, _ := plan.Layer(plans.LayerNeckPocket)
+	blockLayer, _ := plan.Layer(plans.LayerTremBlockRoute)
+	springLayer, _ := plan.Layer(plans.LayerTremSpringCavity)
+	plateLayer, _ := plan.Layer(plans.LayerBackPlate)
 
-			// Back plate must follow the spring cavity toward the neck and enclose both block and cavity.
-			if plateB.Center().X != springB.Center().X || plateB.MinX > blockB.MinX || plateB.MaxX < springB.MaxX {
-				t.Errorf("back plate [%.2f..%.2f] center %.2f should follow spring cavity [%.2f..%.2f] center %.2f",
-					plateB.MinX, plateB.MaxX, plateB.Center().X, springB.MinX, springB.MaxX, springB.Center().X)
-			}
+	neckB := plans.PolygonBounds(neckLayer.Routes[0].Points)
+	blockB := plans.PolygonBounds(blockLayer.Routes[0].Points)
+	springB := plans.PolygonBounds(springLayer.Routes[0].Points)
+	plateB := plans.PolygonBounds(plateLayer.Routes[0].Points)
 
-			// 2 claw screw holes must sit at the neck (+X) end of the spring cavity on FaceBack.
-			if len(springLayer.Holes) != 2 {
-				t.Fatalf("expected 2 claw screw holes, got %d", len(springLayer.Holes))
-			}
-			for _, h := range springLayer.Holes {
-				if h.Face != plans.FaceBack {
-					t.Errorf("claw screw %s Face = %q, want %q", h.Name, h.Face, plans.FaceBack)
-				}
-				if math.Abs(h.Center.X-springB.MaxX) > 1e-6 {
-					t.Errorf("claw screw %s X = %.2f, want neck-end wall %.2f", h.Name, h.Center.X, springB.MaxX)
-				}
-			}
+	// Spring cavity must extend from the block toward the neck (+X), lying between block and neck pocket.
+	if springB.Center().X <= blockB.Center().X {
+		t.Errorf("spring cavity center X %.2f must lie neck-ward (+X) of block center X %.2f", springB.Center().X, blockB.Center().X)
+	}
+	if springB.MaxX >= neckB.MinX {
+		t.Errorf("spring cavity MaxX %.2f must stay tail-ward (-X) of neck pocket MinX %.2f", springB.MaxX, neckB.MinX)
+	}
+	if springB.MinX > blockB.MaxX || springB.MaxX <= blockB.MaxX {
+		t.Errorf("spring cavity [%.2f..%.2f] should start at block route [%.2f..%.2f] and extend +X",
+			springB.MinX, springB.MaxX, blockB.MinX, blockB.MaxX)
+	}
 
-			if bt == "floyd_rose_recessed" {
-				if len(springLayer.Routes) != 2 || springLayer.Routes[1].Name != "trem-block-pocket" {
-					t.Errorf("floyd_rose_recessed expected stepped trem-block-pocket route, got %+v", springLayer.Routes)
-				}
-			}
-		})
+	// Back plate must follow the spring cavity toward the neck and enclose both block and cavity.
+	if plateB.Center().X != springB.Center().X || plateB.MinX > blockB.MinX || plateB.MaxX < springB.MaxX {
+		t.Errorf("back plate [%.2f..%.2f] center %.2f should follow spring cavity [%.2f..%.2f] center %.2f",
+			plateB.MinX, plateB.MaxX, plateB.Center().X, springB.MinX, springB.MaxX, springB.Center().X)
+	}
+
+	checkClawHoles(t, springLayer, springB)
+
+	if bt == "floyd_rose_recessed" {
+		if len(springLayer.Routes) != 2 || springLayer.Routes[1].Name != "trem-block-pocket" {
+			t.Errorf("floyd_rose_recessed expected stepped trem-block-pocket route, got %+v", springLayer.Routes)
+		}
+	}
+}
+
+func checkClawHoles(t *testing.T, springLayer *plans.Layer, springB plans.Bounds) {
+	t.Helper()
+	// 2 claw screw holes must sit at the neck (+X) end of the spring cavity on FaceBack.
+	if len(springLayer.Holes) != 2 {
+		t.Fatalf("expected 2 claw screw holes, got %d", len(springLayer.Holes))
+	}
+	for _, h := range springLayer.Holes {
+		if h.Face != plans.FaceBack {
+			t.Errorf("claw screw %s Face = %q, want %q", h.Name, h.Face, plans.FaceBack)
+		}
+		if math.Abs(h.Center.X-springB.MaxX) > 1e-6 {
+			t.Errorf("claw screw %s X = %.2f, want neck-end wall %.2f", h.Name, h.Center.X, springB.MaxX)
+		}
 	}
 }
 
@@ -462,34 +476,7 @@ func TestDatumOptions(t *testing.T) {
 	}
 
 	for _, tc := range cases {
-		p, err := plans.Generate(spec, plans.Options{Datum: tc.datum})
-		if err != nil {
-			t.Fatalf("Generate(Datum=%q) failed: %v", tc.datum, err)
-		}
-		if p.Datum != tc.datum {
-			t.Errorf("Plan.Datum = %q, want %q", p.Datum, tc.datum)
-		}
-		if math.Abs(p.DatumOrigin.X-tc.wantOrigin.X) > 1e-9 || math.Abs(p.DatumOrigin.Y-tc.wantOrigin.Y) > 1e-9 {
-			t.Errorf("DatumOrigin(%q) = %+v, want %+v", tc.datum, p.DatumOrigin, tc.wantOrigin)
-		}
-
-		datumLayer, ok := p.Layer(plans.LayerDatum)
-		if !ok {
-			t.Fatalf("missing DATUM layer for %q", tc.datum)
-		}
-		if datumLayer.Face != plans.FaceTop || datumLayer.DepthMM != 0 {
-			t.Errorf("DATUM layer Face/Depth = %q/%.2f, want top/0", datumLayer.Face, datumLayer.DepthMM)
-		}
-		if len(datumLayer.Lines) != 2 || len(datumLayer.Holes) != 1 {
-			t.Fatalf("DATUM layer expected 2 cross lines and 1 origin circle, got %d lines, %d holes", len(datumLayer.Lines), len(datumLayer.Holes))
-		}
-		h := datumLayer.Holes[0]
-		if h.Name != "datum-origin" || math.Abs(h.DiameterMM-4.0) > 1e-9 || h.DepthMM != 0 || h.Face != plans.FaceTop {
-			t.Errorf("unexpected datum-origin hole: %+v", h)
-		}
-		if math.Abs(h.Center.X-tc.wantOrigin.X) > 1e-9 || math.Abs(h.Center.Y-tc.wantOrigin.Y) > 1e-9 {
-			t.Errorf("datum-origin center = %+v, want %+v", h.Center, tc.wantOrigin)
-		}
+		checkDatumPlan(t, spec, tc.datum, tc.wantOrigin)
 	}
 
 	_, err = plans.Generate(spec, plans.Options{Datum: "bad-datum"})
@@ -499,5 +486,43 @@ func TestDatumOptions(t *testing.T) {
 	var ve *plans.ValidationError
 	if !errors.As(err, &ve) || ve.Code != plans.CodeInvalidSpec || ve.Element != "Options.Datum" {
 		t.Errorf("unexpected ValidationError for invalid datum: %+v", ve)
+	}
+}
+
+func checkDatumPlan(t *testing.T, spec plans.Spec, datum string, wantOrigin plans.Point) {
+	t.Helper()
+
+	p, err := plans.Generate(spec, plans.Options{Datum: datum})
+	if err != nil {
+		t.Fatalf("Generate(Datum=%q) failed: %v", datum, err)
+	}
+	if p.Datum != datum {
+		t.Errorf("Plan.Datum = %q, want %q", p.Datum, datum)
+	}
+	if math.Abs(p.DatumOrigin.X-wantOrigin.X) > 1e-9 || math.Abs(p.DatumOrigin.Y-wantOrigin.Y) > 1e-9 {
+		t.Errorf("DatumOrigin(%q) = %+v, want %+v", datum, p.DatumOrigin, wantOrigin)
+	}
+
+	datumLayer, ok := p.Layer(plans.LayerDatum)
+	if !ok {
+		t.Fatalf("missing DATUM layer for %q", datum)
+	}
+	checkDatumLayer(t, datumLayer, wantOrigin)
+}
+
+func checkDatumLayer(t *testing.T, datumLayer *plans.Layer, wantOrigin plans.Point) {
+	t.Helper()
+	if datumLayer.Face != plans.FaceTop || datumLayer.DepthMM != 0 {
+		t.Errorf("DATUM layer Face/Depth = %q/%.2f, want top/0", datumLayer.Face, datumLayer.DepthMM)
+	}
+	if len(datumLayer.Lines) != 2 || len(datumLayer.Holes) != 1 {
+		t.Fatalf("DATUM layer expected 2 cross lines and 1 origin circle, got %d lines, %d holes", len(datumLayer.Lines), len(datumLayer.Holes))
+	}
+	h := datumLayer.Holes[0]
+	if h.Name != "datum-origin" || math.Abs(h.DiameterMM-4.0) > 1e-9 || h.DepthMM != 0 || h.Face != plans.FaceTop {
+		t.Errorf("unexpected datum-origin hole: %+v", h)
+	}
+	if math.Abs(h.Center.X-wantOrigin.X) > 1e-9 || math.Abs(h.Center.Y-wantOrigin.Y) > 1e-9 {
+		t.Errorf("datum-origin center = %+v, want %+v", h.Center, wantOrigin)
 	}
 }

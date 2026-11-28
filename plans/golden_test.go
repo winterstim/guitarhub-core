@@ -25,67 +25,70 @@ func TestGolden(t *testing.T) {
 	}
 
 	for _, name := range specs {
-		name := name
-		t.Run(name, func(t *testing.T) {
-			specPath := filepath.Join("testdata", name+".json")
-			raw, err := os.ReadFile(specPath)
-			if err != nil {
-				t.Fatalf("read %s: %v", specPath, err)
-			}
-
-			spec := decodeStrictSpec(t, raw, specPath)
-
-			plan, err := plans.Generate(spec, plans.Options{})
-			if err != nil {
-				t.Fatalf("plans.Generate(%s): %v", name, err)
-			}
-
-			verifyCentersInsideBody(t, plan)
-
-			svg1 := renderToBytes(t, "SVG", func(w io.Writer) error { return render.WriteSVG(w, plan) })
-			svg2 := renderToBytes(t, "SVG", func(w io.Writer) error { return render.WriteSVG(w, plan) })
-			if !bytes.Equal(svg1, svg2) {
-				t.Fatalf("SVG render is not deterministic:\n%s", byteDiffSummary(svg1, svg2))
-			}
-
-			dxf1 := renderToBytes(t, "DXF", func(w io.Writer) error { return render.WriteDXF(w, plan) })
-			dxf2 := renderToBytes(t, "DXF", func(w io.Writer) error { return render.WriteDXF(w, plan) })
-			if !bytes.Equal(dxf1, dxf2) {
-				t.Fatalf("DXF render is not deterministic:\n%s", byteDiffSummary(dxf1, dxf2))
-			}
-
-			pdf1 := renderToBytes(t, "PDF", func(w io.Writer) error { return render.WritePDF(w, plan) })
-			pdf2 := renderToBytes(t, "PDF", func(w io.Writer) error { return render.WritePDF(w, plan) })
-			if len(pdf1) == 0 {
-				t.Fatal("PDF render produced empty output")
-			}
-			if !bytes.Equal(pdf1, pdf2) {
-				t.Fatalf("PDF render is not deterministic:\n%s", byteDiffSummary(pdf1, pdf2))
-			}
-
-			bom1 := renderToBytes(t, "BOM", func(w io.Writer) error { return render.WriteBOM(w, plan) })
-			bom2 := renderToBytes(t, "BOM", func(w io.Writer) error { return render.WriteBOM(w, plan) })
-			if len(bom1) == 0 {
-				t.Fatal("BOM render produced empty output")
-			}
-			if !bytes.Equal(bom1, bom2) {
-				t.Fatalf("BOM render is not deterministic:\n%s", byteDiffSummary(bom1, bom2))
-			}
-
-			if name == "single-cut-lp" {
-				swCav, ok := plan.Layer(plans.LayerSwitchCavity)
-				if !ok || len(swCav.Routes) == 0 {
-					t.Fatalf("single-cut-lp expected separated SWITCH_CAVITY route")
-				}
-				if !bytes.Contains(bom1, []byte("wire channel: drill or route, maker's choice")) {
-					t.Errorf("single-cut-lp BOM missing wire channel maker's choice note")
-				}
-			}
-
-			checkOrUpdateGolden(t, filepath.Join("testdata", "golden", name+".svg"), svg1)
-			checkOrUpdateGolden(t, filepath.Join("testdata", "golden", name+".dxf"), dxf1)
-		})
+		t.Run(name, func(t *testing.T) { checkGolden(t, name) })
 	}
+}
+
+func checkGolden(t *testing.T, name string) {
+	t.Helper()
+
+	specPath := filepath.Join("testdata", name+".json")
+	raw, err := os.ReadFile(specPath)
+	if err != nil {
+		t.Fatalf("read %s: %v", specPath, err)
+	}
+
+	spec := decodeStrictSpec(t, raw, specPath)
+
+	plan, err := plans.Generate(spec, plans.Options{})
+	if err != nil {
+		t.Fatalf("plans.Generate(%s): %v", name, err)
+	}
+
+	verifyCentersInsideBody(t, plan)
+
+	svg1 := renderToBytes(t, "SVG", func(w io.Writer) error { return render.WriteSVG(w, plan) })
+	svg2 := renderToBytes(t, "SVG", func(w io.Writer) error { return render.WriteSVG(w, plan) })
+	if !bytes.Equal(svg1, svg2) {
+		t.Fatalf("SVG render is not deterministic:\n%s", byteDiffSummary(svg1, svg2))
+	}
+
+	dxf1 := renderToBytes(t, "DXF", func(w io.Writer) error { return render.WriteDXF(w, plan) })
+	dxf2 := renderToBytes(t, "DXF", func(w io.Writer) error { return render.WriteDXF(w, plan) })
+	if !bytes.Equal(dxf1, dxf2) {
+		t.Fatalf("DXF render is not deterministic:\n%s", byteDiffSummary(dxf1, dxf2))
+	}
+
+	pdf1 := renderToBytes(t, "PDF", func(w io.Writer) error { return render.WritePDF(w, plan) })
+	pdf2 := renderToBytes(t, "PDF", func(w io.Writer) error { return render.WritePDF(w, plan) })
+	if len(pdf1) == 0 {
+		t.Fatal("PDF render produced empty output")
+	}
+	if !bytes.Equal(pdf1, pdf2) {
+		t.Fatalf("PDF render is not deterministic:\n%s", byteDiffSummary(pdf1, pdf2))
+	}
+
+	bom1 := renderToBytes(t, "BOM", func(w io.Writer) error { return render.WriteBOM(w, plan) })
+	bom2 := renderToBytes(t, "BOM", func(w io.Writer) error { return render.WriteBOM(w, plan) })
+	if len(bom1) == 0 {
+		t.Fatal("BOM render produced empty output")
+	}
+	if !bytes.Equal(bom1, bom2) {
+		t.Fatalf("BOM render is not deterministic:\n%s", byteDiffSummary(bom1, bom2))
+	}
+
+	if name == "single-cut-lp" {
+		swCav, ok := plan.Layer(plans.LayerSwitchCavity)
+		if !ok || len(swCav.Routes) == 0 {
+			t.Fatalf("single-cut-lp expected separated SWITCH_CAVITY route")
+		}
+		if !bytes.Contains(bom1, []byte("wire channel: drill or route, maker's choice")) {
+			t.Errorf("single-cut-lp BOM missing wire channel maker's choice note")
+		}
+	}
+
+	checkOrUpdateGolden(t, filepath.Join("testdata", "golden", name+".svg"), svg1)
+	checkOrUpdateGolden(t, filepath.Join("testdata", "golden", name+".dxf"), dxf1)
 }
 
 func decodeStrictSpec(t *testing.T, raw []byte, path string) plans.Spec {

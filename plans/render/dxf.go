@@ -137,7 +137,7 @@ func writeDXFTables(buf *bytes.Buffer, layers []dxfLayerSpec) {
 	writeDXFPair(buf, 2, "LTYPE")
 	writeDXFPair(buf, 70, "2")
 
-	writeDXFLType(buf, "CONTINUOUS", "Solid line", nil)
+	writeDXFLType(buf, dxfContinuous, "Solid line", nil)
 	writeDXFLType(buf, "CENTER", "Center ____ _ ____ _ ____", []float64{8, -2, 2, -2})
 
 	writeDXFPair(buf, 0, "ENDTAB")
@@ -341,43 +341,34 @@ func collectDXFLayers(layers []plans.Layer, style LayerStyle) []dxfLayerSpec {
 	return out
 }
 
-func dxfLayerStyle(layerName string) (color int, linetype string) {
-	switch strings.ToUpper(strings.TrimSpace(layerName)) {
-	case plans.LayerOutline:
-		return 7, "CONTINUOUS"
-	case plans.LayerNeckPocket:
-		return 5, "CONTINUOUS"
-	case plans.LayerPickupRoutes:
-		return 1, "CONTINUOUS"
-	case plans.LayerControlCavity:
-		return 6, "CONTINUOUS"
-	case plans.LayerControlPlate:
-		return 5, "CONTINUOUS"
-	case plans.LayerSwitchCavity:
-		return 6, "CONTINUOUS"
-	case plans.LayerBridge:
-		return 3, "CONTINUOUS"
-	case plans.LayerTremBlockRoute:
-		return 3, "CONTINUOUS"
-	case plans.LayerTremSpringCavity:
-		return 4, "CONTINUOUS"
-	case plans.LayerBackPlate:
-		return 6, "CONTINUOUS"
-	case plans.LayerStringFerrules:
-		return 2, "CONTINUOUS"
-	case plans.LayerHoles:
-		return 2, "CONTINUOUS"
-	case plans.LayerFretSlots:
-		return 4, "CONTINUOUS"
-	case plans.LayerDatum:
-		return 4, "CONTINUOUS"
-	case plans.LayerCenterline:
-		return 7, "CENTER"
-	case plans.LayerText:
-		return 7, "CONTINUOUS"
-	default:
-		return 7, "CONTINUOUS"
+var dxfStyles = map[string]struct {
+	color    int
+	linetype string
+}{
+	plans.LayerOutline:          {7, dxfContinuous},
+	plans.LayerNeckPocket:       {5, dxfContinuous},
+	plans.LayerPickupRoutes:     {1, dxfContinuous},
+	plans.LayerControlCavity:    {6, dxfContinuous},
+	plans.LayerControlPlate:     {5, dxfContinuous},
+	plans.LayerSwitchCavity:     {6, dxfContinuous},
+	plans.LayerBridge:           {3, dxfContinuous},
+	plans.LayerTremBlockRoute:   {3, dxfContinuous},
+	plans.LayerTremSpringCavity: {4, dxfContinuous},
+	plans.LayerBackPlate:        {6, dxfContinuous},
+	plans.LayerStringFerrules:   {2, dxfContinuous},
+	plans.LayerHoles:            {2, dxfContinuous},
+	plans.LayerFretSlots:        {4, dxfContinuous},
+	plans.LayerDatum:            {4, dxfContinuous},
+	plans.LayerCenterline:       {7, "CENTER"},
+	plans.LayerText:             {7, dxfContinuous},
+}
+
+func dxfLayerStyle(layerName string) (int, string) {
+	style, ok := dxfStyles[strings.ToUpper(strings.TrimSpace(layerName))]
+	if !ok {
+		return 7, dxfContinuous
 	}
+	return style.color, style.linetype
 }
 
 func writeDXFPair(buf *bytes.Buffer, code int, value string) {

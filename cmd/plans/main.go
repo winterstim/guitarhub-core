@@ -73,7 +73,8 @@ func run(args []string, stdout, stderr io.Writer) error {
 		return err
 	}
 
-	raw, err := os.ReadFile(inPath)
+	// The input path is supplied by the CLI user.
+	raw, err := os.ReadFile(filepath.Clean(inPath))
 	if err != nil {
 		return fmt.Errorf("read %s: %w", inPath, err)
 	}
@@ -91,7 +92,7 @@ func run(args []string, stdout, stderr io.Writer) error {
 		return err
 	}
 
-	if err := os.MkdirAll(outDir, 0o755); err != nil {
+	if err := os.MkdirAll(outDir, 0o750); err != nil {
 		return fmt.Errorf("create output directory %s: %w", outDir, err)
 	}
 
@@ -100,9 +101,14 @@ func run(args []string, stdout, stderr io.Writer) error {
 		stem = "guitar-plan"
 	}
 
+	return writePlans(formats, outDir, stem, plan, dxfOpts, stdout)
+}
+
+func writePlans(formats []string, outDir, stem string, plan plans.Plan, dxfOpts render.DXFOptions, stdout io.Writer) error {
 	for _, f := range formats {
 		outPath := filepath.Join(outDir, stem+"."+f)
 		var buf bytes.Buffer
+		var err error
 		switch f {
 		case "svg":
 			err = render.WriteSVG(&buf, plan)
@@ -116,10 +122,12 @@ func run(args []string, stdout, stderr io.Writer) error {
 		if err != nil {
 			return fmt.Errorf("render %s: %w", f, err)
 		}
-		if err := os.WriteFile(outPath, buf.Bytes(), 0o644); err != nil {
+		if err := os.WriteFile(outPath, buf.Bytes(), 0o600); err != nil {
 			return fmt.Errorf("write %s: %w", outPath, err)
 		}
-		fmt.Fprintf(stdout, "wrote %s\n", outPath)
+		if _, err := fmt.Fprintf(stdout, "wrote %s\n", outPath); err != nil {
+			return fmt.Errorf("write status: %w", err)
+		}
 	}
 	return nil
 }

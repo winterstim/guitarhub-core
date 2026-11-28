@@ -261,11 +261,15 @@ func segmentsTouch(a, b, c, d Point) bool {
 	const eps = 1e-9
 	d1, d2 := cross(a, b, c), cross(a, b, d)
 	d3, d4 := cross(c, d, a), cross(c, d, b)
-	if ((d1 > eps && d2 < -eps) || (d1 < -eps && d2 > eps)) && ((d3 > eps && d4 < -eps) || (d3 < -eps && d4 > eps)) {
+	if oppositeSides(d1, d2, eps) && oppositeSides(d3, d4, eps) {
 		return true
 	}
 	return (math.Abs(d1) <= eps && onSegment(c, a, b)) ||
 		(math.Abs(d2) <= eps && onSegment(d, a, b)) ||
 		(math.Abs(d3) <= eps && onSegment(a, c, d)) ||
 		(math.Abs(d4) <= eps && onSegment(b, c, d))
+}
+
+func oppositeSides(a, b, epsilon float64) bool {
+	return (a > epsilon && b < -epsilon) || (a < -epsilon && b > epsilon)
 }

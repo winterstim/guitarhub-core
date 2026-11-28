@@ -19,7 +19,7 @@ func newTestServer(t *testing.T) *httptest.Server {
 	return srv
 }
 
-func post(t *testing.T, url, body string) (*http.Response, []byte) {
+func post(t *testing.T, url, body string) (int, []byte) {
 	t.Helper()
 	req, err := http.NewRequestWithContext(t.Context(), http.MethodPost, url, strings.NewReader(body))
 	if err != nil {
@@ -29,12 +29,16 @@ func post(t *testing.T, url, body string) (*http.Response, []byte) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer res.Body.Close()
+	defer func() {
+		if err := res.Body.Close(); err != nil {
+			t.Errorf("close response: %v", err)
+		}
+	}()
 	out, err := io.ReadAll(res.Body)
 	if err != nil {
 		t.Fatal(err)
 	}
-	return res, out
+	return res.StatusCode, out
 }
 
 func TestValidate(t *testing.T) {
@@ -53,9 +57,9 @@ func TestValidate(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			res, body := post(t, srv.URL+"/validate", tc.body)
-			if res.StatusCode != tc.status {
-				t.Fatalf("status %d, want %d: %s", res.StatusCode, tc.status, body)
+			status, body := post(t, srv.URL+"/validate", tc.body)
+			if status != tc.status {
+				t.Fatalf("status %d, want %d: %s", status, tc.status, body)
 			}
 			if tc.code == "" {
 				return
@@ -76,26 +80,26 @@ func TestPlansFromDocument(t *testing.T) {
 	}
 	for format, magic := range map[string]string{"pdf": "%PDF", "dxf": "0\nSECTION", "svg": "<svg", "bom": "#"} {
 		t.Run(format, func(t *testing.T) {
-			res, body := post(t, srv.URL+"/plans/"+format, string(doc))
-			if res.StatusCode != http.StatusOK {
-				t.Fatalf("status %d: %s", res.StatusCode, body)
+			status, body := post(t, srv.URL+"/plans/"+format, string(doc))
+			if status != http.StatusOK {
+				t.Fatalf("status %d: %s", status, body)
 			}
 			if !bytes.Contains(body[:min(len(body), 200)], []byte(magic)) {
 				t.Fatalf("%s output does not start like one: %q", format, body[:min(len(body), 40)])
 			}
 		})
 	}
-	res, _ := post(t, srv.URL+"/plans/zip", string(doc))
-	if res.StatusCode != http.StatusNotFound {
-		t.Fatalf("unknown format answered %d", res.StatusCode)
+	status, _ := post(t, srv.URL+"/plans/zip", string(doc))
+	if status != http.StatusNotFound {
+		t.Fatalf("unknown format answered %d", status)
 	}
 }
 
 func TestRequestBodyLimit(t *testing.T) {
 	srv := newTestServer(t)
-	res, _ := post(t, srv.URL+"/plans/pdf", strings.Repeat(" ", maxBody+1))
-	if res.StatusCode != http.StatusRequestEntityTooLarge {
-		t.Fatalf("oversized body answered %d", res.StatusCode)
+	status, _ := post(t, srv.URL+"/plans/pdf", strings.Repeat(" ", maxBody+1))
+	if status != http.StatusRequestEntityTooLarge {
+		t.Fatalf("oversized body answered %d", status)
 	}
 }
 
@@ -109,7 +113,11 @@ func TestCatalogueIsDemoData(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer res.Body.Close()
+	defer func() {
+		if err := res.Body.Close(); err != nil {
+			t.Errorf("close response: %v", err)
+		}
+	}()
 	var c struct {
 		Bodies []struct {
 			ID   string `json:"id"`

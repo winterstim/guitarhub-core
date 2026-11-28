@@ -16,17 +16,9 @@ func TestKeepoutVectors(t *testing.T) {
 		return out
 	}
 
-	cases := []struct {
-		name     string
-		body     string
-		poly     []Point
-		legal    bool
-		wantErr  error
-		wantCode string
-		wantZone string
-	}{
+	cases := []keepoutCase{
 		{
-			name:  "square holds every zone of the strat body",
+			name:  "square holds every zone of the S-style body",
 			body:  "st",
 			poly:  cmPoly([2]float64{-60, -20}, [2]float64{-2, -20}, [2]float64{-2, 20}, [2]float64{-60, 20}),
 			legal: true,
@@ -78,41 +70,55 @@ func TestKeepoutVectors(t *testing.T) {
 	}
 
 	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			err := ValidateOutline(tc.poly, tc.body, nil)
-			if tc.legal {
-				if err != nil {
-					t.Fatalf("expected legal outline, got %v", err)
-				}
-				return
+		t.Run(tc.name, func(t *testing.T) { checkKeepoutCase(t, tc) })
+	}
+}
+
+type keepoutCase struct {
+	name     string
+	body     string
+	poly     []Point
+	legal    bool
+	wantErr  error
+	wantCode string
+	wantZone string
+}
+
+func checkKeepoutCase(t *testing.T, tc keepoutCase) {
+	t.Helper()
+
+	err := ValidateOutline(tc.poly, tc.body, nil)
+	if tc.legal {
+		if err != nil {
+			t.Fatalf("expected legal outline, got %v", err)
+		}
+		return
+	}
+	if err == nil {
+		t.Fatalf("expected error, got nil")
+	}
+	if !errors.Is(err, tc.wantErr) {
+		t.Errorf("errors.Is(%v, %v) = false", err, tc.wantErr)
+	}
+	var ve *ValidationError
+	if !errors.As(err, &ve) {
+		t.Fatalf("expected *ValidationError, got %T", err)
+	}
+	if ve.Code != tc.wantCode {
+		t.Errorf("Code = %q, want %q", ve.Code, tc.wantCode)
+	}
+	if tc.wantZone != "" {
+		cut := ViolatedKeepoutZones(tc.poly, tc.body, nil)
+		found := false
+		for _, id := range cut {
+			if id == tc.wantZone {
+				found = true
+				break
 			}
-			if err == nil {
-				t.Fatalf("expected error, got nil")
-			}
-			if !errors.Is(err, tc.wantErr) {
-				t.Errorf("errors.Is(%v, %v) = false", err, tc.wantErr)
-			}
-			var ve *ValidationError
-			if !errors.As(err, &ve) {
-				t.Fatalf("expected *ValidationError, got %T", err)
-			}
-			if ve.Code != tc.wantCode {
-				t.Errorf("Code = %q, want %q", ve.Code, tc.wantCode)
-			}
-			if tc.wantZone != "" {
-				cut := ViolatedKeepoutZones(tc.poly, tc.body, nil)
-				found := false
-				for _, id := range cut {
-					if id == tc.wantZone {
-						found = true
-						break
-					}
-				}
-				if !found {
-					t.Errorf("violated zones %v do not include %q", cut, tc.wantZone)
-				}
-			}
-		})
+		}
+		if !found {
+			t.Errorf("violated zones %v do not include %q", cut, tc.wantZone)
+		}
 	}
 }
 
