@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "name": "square holds every zone of the strat body",
+      "body": "st",
+      "points": [
+        [
+          -60,
+          -20
+        ],
+        [
+          -2,
+          -20
+        ],
+        [
+          -2,
+          20
+        ],
+        [
+          -60,
+          20
+        ]
+      ],
+      "legal": true,
+      "zones": []
+    },
+    {
+      "name": "dent cuts the pickups and bridge zone",
+      "body": "st",
+      "points": [
+        [
+          -60,
+          -20
+        ],
+        [
+          -2,
+          -20
+        ],
+        [
+          -2,
+          20
+        ],
+        [
+          -28,
+          0
+        ],
+        [
+          -60,
+          20
+        ]
+      ],
+      "legal": false,
+      "zones": [
+        "pickup-1"
+      ]
+    },
+    {
+      "name": "notch cuts the tone knob zone",
+      "body": "st",
+      "points": [
+        [
+          -60,
+          -20
+        ],
+        [
+          -2,
+          -20
+        ],
+        [
+          -2,
+          20
+        ],
+        [
+          -33,
+          9
+        ],
+        [
+          -60,
+          20
+        ]
+      ],
+      "legal": false,
+      "zones": [
+        "knob-2"
+      ]
+    },
+    {
+      "name": "notch cuts the switch zone",
+      "body": "st",
+      "points": [
+        [
+          -60,
+          -20
+        ],
+        [
+          -2,
+          -20
+        ],
+        [
+          -2,
+          20
+        ],
+        [
+          -28,
+          10
+        ],
+        [
+          -60,
+          20
+        ]
+      ],
+      "legal": false,
+      "zones": [
+        "switch"
+      ]
+    },
+    {
+      "name": "notch cuts the neck pocket",
+      "body": "st",
+      "points": [
+        [
+          -60,
+          -20
+        ],
+        [
+          -2,
+          -20
+        ],
+        [
+          -2,
+          -3
+        ],
+        [
+          -12,
+          -1
+        ],
+        [
+          -2,
+          1
+        ],
+        [
+          -2,
+          20
+        ],
+        [
+          -60,
+          20
+        ]
+      ],
+      "legal": false,
+      "zones": [
+        "neck-pocket"
+      ]
+    },
+    {
+      "name": "self-intersecting outline is refused as before",
+      "body": "st",
+      "points": [
+        [
+          -60,
+          -20
+        ],
+        [
+          -2,
+          20
+        ],
+        [
+          -2,
+          -20
+        ],
+        [
+          -60,
+          20
+        ]
+      ],
+      "legal": false,
+      "zones": []
+    }
+  ]
+}

@@ -1,0 +1,229 @@
+{
+  "version": 1,
+  "margin_cm": 0.5,
+  "_comment": "Hardware keep-out zones on the body's top face, in the guitar's XZ plane (cm). The body outline must cover every zone in full. Rectangles are [minX, minZ, maxX, maxZ]; a circle is {\"circle\": [centreX, centreZ, radius]}. Derived from the hardware the renderer places: pickup slots and the bridge from the catalogue fit footprints (placed as ElectricGuitar.tsx and layout.ts place them, union over the pickup types and bridges, so a hardware swap never invalidates a saved shape); knob and switch circles from the mesh bounds in public/models-meta/components/body-st.glb and body-te.glb (knob radius 1.27 cm st, 0.99 cm te; the switch on Les Paul, Explorer and V is the ToggleSwitch plate, radius 1.55 cm); the neck pocket from each body's neck throat. Each radius and rectangle is grown by margin_cm. Keep the API copy (testdata/keepout-zones.json) byte-identical; both test suites read this file.",
+  "pickups_bridge": [
+    [
+      -32.3,
+      -4.65,
+      -27.2,
+      4.45
+    ],
+    [
+      -27.25,
+      -4.65,
+      -22.15,
+      4.45
+    ],
+    [
+      -22.2,
+      -4.65,
+      -17.1,
+      4.45
+    ],
+    [
+      -38.85,
+      -4.9,
+      -22.4,
+      7.65
+    ]
+  ],
+  "bodies": {
+    "st": {
+      "knobs": [
+        {
+          "circle": [
+            -31.16,
+            5.36,
+            1.8
+          ]
+        },
+        {
+          "circle": [
+            -33.23,
+            9.26,
+            1.8
+          ]
+        },
+        {
+          "circle": [
+            -36.11,
+            12.59,
+            1.8
+          ]
+        }
+      ],
+      "switch": {
+        "circle": [
+          -28.84,
+          9.56,
+          3.0
+        ]
+      },
+      "neck": [
+        -15.5,
+        -2.0,
+        -9.5,
+        2.0
+      ]
+    },
+    "te": {
+      "knobs": [
+        {
+          "circle": [
+            -34.37,
+            9.13,
+            1.5
+          ]
+        },
+        {
+          "circle": [
+            -40.67,
+            9.14,
+            1.5
+          ]
+        },
+        {
+          "circle": [
+            -37.52,
+            9.14,
+            1.5
+          ]
+        }
+      ],
+      "switch": [
+        -43.38,
+        7.03,
+        -26.45,
+        11.23
+      ],
+      "neck": [
+        -15.5,
+        -2.0,
+        -9.5,
+        2.0
+      ]
+    },
+    "lp": {
+      "knobs": [
+        {
+          "circle": [
+            -38.8,
+            7.8,
+            1.8
+          ]
+        },
+        {
+          "circle": [
+            -36.2,
+            12.2,
+            1.8
+          ]
+        },
+        {
+          "circle": [
+            -44.8,
+            7.8,
+            1.8
+          ]
+        },
+        {
+          "circle": [
+            -42.3,
+            11.9,
+            1.8
+          ]
+        }
+      ],
+      "switch": {
+        "circle": [
+          -15.3,
+          -7.6,
+          2.05
+        ]
+      },
+      "neck": [
+        -15.5,
+        -2.0,
+        -9.5,
+        2.0
+      ]
+    },
+    "ex": {
+      "knobs": [
+        {
+          "circle": [
+            -36.8,
+            8.0,
+            1.8
+          ]
+        },
+        {
+          "circle": [
+            -40.0,
+            7.6,
+            1.8
+          ]
+        },
+        {
+          "circle": [
+            -38.6,
+            11.0,
+            1.8
+          ]
+        }
+      ],
+      "switch": {
+        "circle": [
+          -32.0,
+          10.3,
+          2.05
+        ]
+      },
+      "neck": [
+        -15.5,
+        -2.0,
+        -12.5,
+        2.0
+      ]
+    },
+    "v": {
+      "knobs": [
+        {
+          "circle": [
+            -38.0,
+            6.8,
+            1.8
+          ]
+        },
+        {
+          "circle": [
+            -36.31,
+            10.71,
+            1.8
+          ]
+        },
+        {
+          "circle": [
+            -40.54,
+            10.22,
+            1.8
+          ]
+        }
+      ],
+      "switch": {
+        "circle": [
+          -42.0,
+          7.6,
+          2.05
+        ]
+      },
+      "neck": [
+        -15.5,
+        -2.0,
+        -12.5,
+        2.0
+      ]
+    }
+  }
+}
